@@ -1,0 +1,72 @@
+"use client";
+
+import { unstable_rethrow } from "next/navigation";
+import { useState, useTransition, type RefObject } from "react";
+import { createReply } from "@/actions/posts";
+import { Avatar } from "@/components/ui/avatar";
+import { Icon } from "@/components/ui/icon";
+import { useToast } from "@/components/ui/toast";
+import { MAX_BODY } from "@/lib/limits";
+
+export function ReplyBar({
+  inputId,
+  inputRef,
+  avatar,
+  targetId,
+  answering,
+  onCancelTarget,
+}: {
+  inputId: string;
+  inputRef: RefObject<HTMLInputElement | null>;
+  avatar: number;
+  targetId: string;
+  /** Handle of the commenter being answered, or null when answering the post itself. */
+  answering: string | null;
+  onCancelTarget: () => void;
+}) {
+  const toast = useToast();
+  const [body, setBody] = useState("");
+  const [sending, startTransition] = useTransition();
+
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    startTransition(async () => {
+      try {
+        const result = await createReply({ targetId, body });
+        if (!result.ok) return toast(result.error);
+        setBody("");
+        onCancelTarget();
+        toast("Reply posted");
+      } catch (error) {
+        unstable_rethrow(error);
+        toast("Your reply was not sent. Try again.");
+      }
+    });
+  }
+
+  return (
+    <form onSubmit={submit} className="sticky bottom-[62px] z-20 mt-auto border-t-2 border-line bg-bg px-4 py-3 md:bottom-0">
+      {answering && (
+        <p className="mb-2 flex items-center gap-2 text-xs text-muted">
+          Replying to <span className="text-accent">@{answering}</span>
+          <button type="button" aria-label="Reply to the post instead" onClick={onCancelTarget} className="p-1"><Icon name="close" size={12} /></button>
+        </p>
+      )}
+      <div className="flex items-center gap-2.5">
+        <Avatar avatar={avatar} size={34} />
+        <input
+          ref={inputRef}
+          id={inputId}
+          value={body}
+          onChange={(event) => setBody(event.target.value)}
+          maxLength={MAX_BODY}
+          autoComplete="off"
+          aria-label="Your reply"
+          placeholder="Post your reply…"
+          className="input flex-1"
+        />
+        <button className="btn btn-primary" disabled={sending || body.trim() === ""}>{sending ? "Sending…" : "Reply"}</button>
+      </div>
+    </form>
+  );
+}

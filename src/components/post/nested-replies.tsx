@@ -1,0 +1,63 @@
+"use client";
+
+import { unstable_rethrow } from "next/navigation";
+import { useState, useTransition } from "react";
+import { loadNestedReplies } from "@/actions/posts";
+import { encodeCursor } from "@/lib/pagination";
+import type { PostView } from "@/lib/types";
+import { Comment } from "./comment";
+
+/** The conversation under one comment: the first replies from the server, the rest on demand. */
+export function NestedReplies({
+  commentId,
+  preview,
+  total,
+  onReply,
+}: {
+  commentId: string;
+  preview: PostView[];
+  total: number;
+  onReply: (reply: PostView) => void;
+}) {
+  const [extra, setExtra] = useState<PostView[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [loading, startTransition] = useTransition();
+
+  const inPreview = new Set(preview.map((reply) => reply.id));
+  const shown = [...preview, ...extra.filter((reply) => !inPreview.has(reply.id))];
+  const hidden = total - shown.length;
+  const last = shown.at(-1);
+
+  function showMore() {
+    setFailed(false);
+    startTransition(async () => {
+      try {
+        const page = await loadNestedReplies(commentId, last ? encodeCursor(last) : null);
+        startTransition(() => setExtra((current) => [...current, ...page.items]));
+      } catch (error) {
+        unstable_rethrow(error);
+        setFailed(true);
+      }
+    });
+  }
+
+  if (total === 0) return null;
+  return (
+    <div className="ml-6 border-l-2 border-line">
+      {shown.map((reply) => (
+        <Comment
+          key={reply.id}
+          comment={reply}
+          onReply={() => onReply(reply)}
+          onDeleted={() => setExtra((current) => current.filter((item) => item.id !== reply.id))}
+        />
+      ))}
+      {hidden > 0 && (
+        <button type="button" onClick={showMore} disabled={loading} className="flex items-center gap-2 px-5 pb-3.5 pt-2 text-[13px] font-black text-accent hover:underline">
+          <span aria-hidden className="h-0.5 w-6 bg-line" />
+          {loading ? "Loading…" : failed ? "That did not load. Try again" : `Show ${hidden} more ${hidden === 1 ? "reply" : "replies"}`}
+        </button>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,108 @@
+"use client";
+
+import { unstable_rethrow, useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { createPost } from "@/actions/posts";
+import { Avatar } from "@/components/ui/avatar";
+import { Dialog } from "@/components/ui/dialog";
+import { useToast } from "@/components/ui/toast";
+import { MAX_BODY, MAX_PHOTO_BYTES, MAX_PHOTOS } from "@/lib/limits";
+import { CharacterRing } from "./character-ring";
+import { PhotoPicker, type DraftPhoto } from "./photo-picker";
+
+export function Composer({ handle, avatar, onClose }: { handle: string; avatar: number; onClose: () => void }) {
+  const router = useRouter();
+  const toast = useToast();
+  const [body, setBody] = useState("");
+  const [photos, setPhotos] = useState<DraftPhoto[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [posting, startTransition] = useTransition();
+  const urls = useRef<string[]>([]);
+
+  // Preview URLs hold the file in memory until they are released.
+  useEffect(() => () => urls.current.forEach((url) => URL.revokeObjectURL(url)), []);
+
+  const empty = body.trim() === "" && photos.length === 0;
+
+  function addPhotos(files: File[]) {
+    // Quick feedback only. The server checks again, by content.
+    const small = files.filter((file) => file.size <= MAX_PHOTO_BYTES);
+    const fitting = small.slice(0, MAX_PHOTOS - photos.length);
+    setError(
+      small.length < files.length
+        ? `Each photo can be up to ${MAX_PHOTO_BYTES / 1024 / 1024} MB`
+        : fitting.length < files.length
+          ? `Add up to ${MAX_PHOTOS} photos`
+          : null,
+    );
+    const added = fitting.map((file) => ({ file, alt: "", url: URL.createObjectURL(file) }));
+    urls.current.push(...added.map((photo) => photo.url));
+    setPhotos([...photos, ...added]);
+  }
+
+  function close() {
+    if (posting) return;
+    if (empty || window.confirm("Discard this post?")) onClose();
+  }
+
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    const form = new FormData();
+    form.set("body", body);
+    for (const { file, alt } of photos) {
+      form.append("photo", file);
+      form.append("alt", alt);
+    }
+    setError(null);
+    startTransition(async () => {
+      try {
+        const result = await createPost(form);
+        if (!result.ok) return setError(result.error);
+        onClose();
+        router.push("/");
+        toast("Your reflection is live");
+      } catch (error) {
+        unstable_rethrow(error);
+        setError("That did not post. Your text is still here, so try again.");
+      }
+    });
+  }
+
+  return (
+    <Dialog label="New post" onClose={close}>
+      <form onSubmit={submit}>
+        <div className="flex items-center justify-between border-b-2 border-line px-4 py-3">
+          <button type="button" className="btn btn-ghost text-ink" onClick={close}>Cancel</button>
+          <h2 className="text-[15px]">New post</h2>
+          <button className="btn btn-primary" disabled={empty || body.length > MAX_BODY || posting}>
+            {posting ? "Posting…" : "Post"}
+          </button>
+        </div>
+        <div className="flex gap-3 p-4">
+          <Avatar avatar={avatar} size={44} />
+          <div className="min-w-0 flex-1">
+            <textarea
+              autoFocus
+              value={body}
+              onChange={(event) => setBody(event.target.value)}
+              aria-label="Your post"
+              placeholder="Share a reflection…"
+              className="field-sizing-content max-h-[45dvh] min-h-[120px] w-full resize-none bg-transparent text-lg leading-normal caret-accent outline-none placeholder:text-muted"
+            />
+            <PhotoPicker
+              photos={photos}
+              onAdd={addPhotos}
+              onRemove={(url) => setPhotos(photos.filter((photo) => photo.url !== url))}
+              onDescribe={(url, alt) => setPhotos(photos.map((photo) => (photo.url === url ? { ...photo, alt } : photo)))}
+            />
+            {error && <p role="alert" className="mt-3 text-sm text-accent">{error}</p>}
+          </div>
+        </div>
+        <div className="flex items-center justify-between border-t-2 border-line px-4 py-3">
+          <span className="text-[13px] text-muted">Posting as @{handle}</span>
+          <CharacterRing length={body.length} />
+        </div>
+      </form>
+    </Dialog>
+  );
+}
