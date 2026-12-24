@@ -82,7 +82,7 @@ export function Composer({ handle, avatar, onClose }: { handle: string; avatar: 
           <Avatar avatar={avatar} size={44} />
           <div className="min-w-0 flex-1">
             <textarea
-              autoFocus
+              data-autofocus
               value={body}
               onChange={(event) => setBody(event.target.value)}
               aria-label="Your post"

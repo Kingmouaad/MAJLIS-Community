@@ -20,7 +20,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext value={show}>
       {children}
-      <div role="status" className="pointer-events-none fixed inset-x-4 bottom-36 z-50 flex justify-center md:bottom-8">
+      <div role="status" className="pointer-events-none fixed inset-x-4 bottom-36 z-50 flex justify-center md:bottom-20">
         {toast && (
           <p className="animate-toast bg-ink px-5 py-2.5 text-[13px] font-black text-bg shadow-pop">{toast.message}</p>
         )}

@@ -11,7 +11,7 @@ import { Comment } from "./comment";
 import { NestedReplies } from "./nested-replies";
 import { ReplyBar } from "./reply-bar";
 
-type Target = { id: string; handle: string };
+type Target = { id: string; commentId: string; handle: string };
 
 /** Owns the one thing the comments and the reply bar share: who is being answered. */
 export function Thread({
@@ -28,12 +28,19 @@ export function Thread({
   const ref = useRef<HTMLElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [target, setTarget] = useState<Target | null>(null);
+  const [own, setOwn] = useState<{ commentId: string; reply: PostView }[]>([]);
   const list = usePagedList(first, (cursor) => loadComments(postId, cursor));
   useEntrance(ref, list.items.length);
 
-  function answer({ id, author }: PostView) {
-    setTarget({ id, handle: author.handle });
+  function answer({ id, author }: PostView, commentId: string) {
+    setTarget({ id, commentId, handle: author.handle });
     input.current?.focus();
+  }
+
+  function onSent(reply: PostView) {
+    // A new comment comes back at the top of the refreshed list. A nested one might be folded away.
+    if (target) setOwn((current) => [...current, { commentId: target.commentId, reply }]);
+    setTarget(null);
   }
 
   return (
@@ -43,8 +50,15 @@ export function Thread({
         {list.items.length === 0 && <Empty>No replies yet. Start the conversation.</Empty>}
         {list.items.map((comment) => (
           <div key={comment.id}>
-            <Comment comment={comment} onReply={() => answer(comment)} onDeleted={() => list.remove(comment.id)} />
-            <NestedReplies commentId={comment.id} preview={comment.nested.items} total={comment.replyCount} onReply={answer} />
+            <Comment comment={comment} onReply={() => answer(comment, comment.id)} onDeleted={() => list.remove(comment.id)} />
+            <NestedReplies
+              commentId={comment.id}
+              preview={comment.nested.items}
+              own={own.filter((item) => item.commentId === comment.id).map((item) => item.reply)}
+              total={comment.replyCount}
+              onReply={(reply) => answer(reply, comment.id)}
+              onDeleted={(id) => setOwn((current) => current.filter((item) => item.reply.id !== id))}
+            />
           </div>
         ))}
         {list.hasMore && <LoadMore loading={list.loading} failed={list.failed} onLoad={list.loadMore} />}
@@ -56,6 +70,7 @@ export function Thread({
         targetId={target?.id ?? postId}
         answering={target?.handle ?? null}
         onCancelTarget={() => setTarget(null)}
+        onSent={onSent}
       />
     </>
   );

@@ -171,24 +171,25 @@ export async function createPost(
   }
 }
 
-/** Returns false when the post being answered no longer exists. */
+/** Returns the new reply, or null when the post being answered no longer exists. */
 export async function createReply(
   authorId: string,
   { targetId, body }: { targetId: string; body: string },
-): Promise<boolean> {
-  return db.$transaction(async (tx) => {
+): Promise<PostView | null> {
+  const newId = await db.$transaction(async (tx) => {
     const target = await tx.post.findUnique({
       where: { id: targetId },
       select: { id: true, parentId: true, rootId: true, authorId: true },
     });
-    if (!target) return false;
+    if (!target) return null;
     const { id, mentionedIds } = await saveText(tx, { authorId, body, ...placeReply(target) });
     await notify(tx, [target.authorId], { actorId: authorId, kind: "REPLY", postId: id });
     // One event, one notification: the person answered is not told a second time.
     const others = mentionedIds.filter((userId) => userId !== target.authorId);
     await notify(tx, others, { actorId: authorId, kind: "MENTION", postId: id });
-    return true;
+    return id;
   });
+  return newId ? getPost(authorId, newId) : null;
 }
 
 /** Returns false when the post does not exist or belongs to someone else. */

@@ -29,13 +29,14 @@ export async function createPost(form: FormData): Promise<Result> {
   return ok;
 }
 
-export async function createReply(input: { targetId: string; body: string }): Promise<Result> {
+export async function createReply(input: { targetId: string; body: string }): Promise<Result<PostView>> {
   const user = await requireUser();
   const reply = replySchema.safeParse(input);
   if (!reply.success) return fail(firstError(reply.error));
-  if (!(await posts.createReply(user.id, reply.data))) return fail(GONE);
+  const created = await posts.createReply(user.id, reply.data);
+  if (!created) return fail(GONE);
   refresh();
-  return ok;
+  return { ok: true, data: created };
 }
 
 export async function deletePost(id: string): Promise<Result> {

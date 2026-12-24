@@ -6,6 +6,7 @@ import { gsap, motionAllowed, useGSAP } from "@/hooks/motion";
 /**
  * The browser's own <dialog>: it traps focus, closes on Escape, makes the page behind
  * inert and gives focus back at the end. Render it to open it, stop rendering it to close.
+ * Mark the element that should get focus first with `data-autofocus`.
  */
 export function Dialog({ label, onClose, children }: { label: string; onClose: () => void; children: React.ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -13,8 +14,12 @@ export function Dialog({ label, onClose, children }: { label: string; onClose: (
   useGSAP(
     () => {
       const dialog = ref.current!;
-      if (!dialog.open) dialog.showModal();
-      if (!motionAllowed()) return;
+      dialog.showModal();
+      // React's autoFocus runs before the dialog is open, so it cannot be used here.
+      dialog.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+      // Closing, not just removing, is what hands focus back to the button that opened it.
+      const close = () => dialog.close();
+      if (!motionAllowed()) return close;
       // A sheet from the bottom on phones, a small rise on larger screens.
       const phone = window.matchMedia("(max-width: 767px)").matches;
       gsap.from(dialog, {
@@ -24,6 +29,7 @@ export function Dialog({ label, onClose, children }: { label: string; onClose: (
         ease: "power3.out",
         clearProps: "transform,opacity",
       });
+      return close;
     },
     { scope: ref },
   );

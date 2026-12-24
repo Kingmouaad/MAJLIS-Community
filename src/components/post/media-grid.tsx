@@ -16,9 +16,9 @@ export function MediaGrid({ feed, first, empty }: { feed: Feed; first: Page<Post
   const list = usePagedList(first, (cursor) => loadPosts(feed, cursor));
   useEntrance(ref, list.items.length);
 
-  if (list.items.length === 0) return empty;
   return (
     <div ref={ref}>
+      {list.items.length === 0 && empty}
       <div className="grid grid-cols-2 gap-[3px] p-[3px]">
         {list.items.flatMap((post) =>
           post.photos.map((photo) => (

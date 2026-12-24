@@ -18,7 +18,7 @@ import { ShareButton } from "./share-button";
 function Stat({ count, label }: { count: number; label: string }) {
   return (
     <span>
-      <b className="font-black">{count.toLocaleString("en-US")}</b> <span className="text-muted">{label}</span>
+      <b className="font-black">{count.toLocaleString("en-US")}</b> <span className="text-muted">{count === 1 ? label : `${label}s`}</span>
     </span>
   );
 }
@@ -46,9 +46,9 @@ export function PostDetail({ post, replyInputId }: { post: PostView; replyInputI
       </div>
       <p className="mt-4 text-[13px] text-muted"><TimeAgo date={post.createdAt} /> · via MAJLIS</p>
       <div className="mt-3.5 flex gap-5 border-y-2 border-line py-3 text-sm">
-        <Stat count={post.likeCount} label="Likes" />
-        <Stat count={post.replyCount} label="Comments" />
-        <Stat count={post.repostCount} label="Reposts" />
+        <Stat count={post.likeCount} label="Like" />
+        <Stat count={post.replyCount} label="Comment" />
+        <Stat count={post.repostCount} label="Repost" />
       </div>
       <div className="flex items-center justify-around py-1.5">
         <LikeButton postId={id} liked={post.liked} count={post.likeCount} iconSize={21} showCount={false} />

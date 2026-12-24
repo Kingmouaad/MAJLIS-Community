@@ -17,9 +17,9 @@ export function NotificationList({ first }: { first: Page<NotificationView> }) {
   const groups = groupNotifications(list.items);
   useEntrance(ref, groups.length);
 
-  if (groups.length === 0) return <Empty title="All quiet">Likes, replies and new followers will show up here.</Empty>;
   return (
     <div ref={ref}>
+      {groups.length === 0 && <Empty title="All quiet">Likes, replies and new followers will show up here.</Empty>}
       {groups.map((group) => (
         <NotificationRow key={group.latest.id} group={group} />
       ))}

@@ -70,7 +70,7 @@ function EditDialog({ initial, onClose }: { initial: Editable; onClose: () => vo
           </fieldset>
           <div>
             <label htmlFor="edit-name" className="mb-1.5 block text-xs text-muted">Name</label>
-            <input id="edit-name" name="name" required maxLength={MAX_NAME} defaultValue={initial.name} autoComplete="name" className="input" />
+            <input id="edit-name" data-autofocus name="name" required maxLength={MAX_NAME} defaultValue={initial.name} autoComplete="name" className="input" />
           </div>
           <div>
             <label htmlFor="edit-bio" className="mb-1.5 block text-xs text-muted">Bio (up to {MAX_BIO} characters)</label>

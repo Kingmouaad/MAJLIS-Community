@@ -7,6 +7,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
 import { useToast } from "@/components/ui/toast";
 import { MAX_BODY } from "@/lib/limits";
+import type { PostView } from "@/lib/types";
 
 export function ReplyBar({
   inputId,
@@ -15,6 +16,7 @@ export function ReplyBar({
   targetId,
   answering,
   onCancelTarget,
+  onSent,
 }: {
   inputId: string;
   inputRef: RefObject<HTMLInputElement | null>;
@@ -23,6 +25,7 @@ export function ReplyBar({
   /** Handle of the commenter being answered, or null when answering the post itself. */
   answering: string | null;
   onCancelTarget: () => void;
+  onSent: (reply: PostView) => void;
 }) {
   const toast = useToast();
   const [body, setBody] = useState("");
@@ -35,7 +38,7 @@ export function ReplyBar({
         const result = await createReply({ targetId, body });
         if (!result.ok) return toast(result.error);
         setBody("");
-        onCancelTarget();
+        onSent(result.data);
         toast("Reply posted");
       } catch (error) {
         unstable_rethrow(error);

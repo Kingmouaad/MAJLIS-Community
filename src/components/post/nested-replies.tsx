@@ -7,26 +7,33 @@ import { encodeCursor } from "@/lib/pagination";
 import type { PostView } from "@/lib/types";
 import { Comment } from "./comment";
 
+const withoutRepeats = (replies: PostView[]) => [...new Map(replies.map((reply) => [reply.id, reply])).values()];
+
 /** The conversation under one comment: the first replies from the server, the rest on demand. */
 export function NestedReplies({
   commentId,
   preview,
+  own,
   total,
   onReply,
+  onDeleted,
 }: {
   commentId: string;
   preview: PostView[];
+  /** Replies the reader just wrote: shown at the end even while others are still folded. */
+  own: PostView[];
   total: number;
   onReply: (reply: PostView) => void;
+  onDeleted: (id: string) => void;
 }) {
   const [extra, setExtra] = useState<PostView[]>([]);
   const [failed, setFailed] = useState(false);
   const [loading, startTransition] = useTransition();
 
-  const inPreview = new Set(preview.map((reply) => reply.id));
-  const shown = [...preview, ...extra.filter((reply) => !inPreview.has(reply.id))];
+  const loaded = withoutRepeats([...preview, ...extra]);
+  const shown = withoutRepeats([...loaded, ...own]);
   const hidden = total - shown.length;
-  const last = shown.at(-1);
+  const last = loaded.at(-1);
 
   function showMore() {
     setFailed(false);
@@ -49,7 +56,10 @@ export function NestedReplies({
           key={reply.id}
           comment={reply}
           onReply={() => onReply(reply)}
-          onDeleted={() => setExtra((current) => current.filter((item) => item.id !== reply.id))}
+          onDeleted={() => {
+            setExtra((current) => current.filter((item) => item.id !== reply.id));
+            onDeleted(reply.id);
+          }}
         />
       ))}
       {hidden > 0 && (

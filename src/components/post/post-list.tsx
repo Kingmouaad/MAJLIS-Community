@@ -25,13 +25,14 @@ export function PostList({
   const list = usePagedList(first, (cursor) => loadPosts(feed, cursor));
   useEntrance(ref, list.items.length);
 
-  if (list.items.length === 0) return empty;
   return (
     <div ref={ref}>
+      {list.items.length === 0 && empty}
       {list.items.map((post) => (
         <PostCard key={post.id} post={post} onDeleted={() => list.remove(post.id)} />
       ))}
-      {list.hasMore ? <LoadMore loading={list.loading} failed={list.failed} onLoad={list.loadMore} /> : end}
+      {list.hasMore && <LoadMore loading={list.loading} failed={list.failed} onLoad={list.loadMore} />}
+      {!list.hasMore && list.items.length > 0 && end}
     </div>
   );
 }

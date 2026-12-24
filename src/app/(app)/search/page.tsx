@@ -32,10 +32,14 @@ async function Results({ userId, q }: { userId: string; q: string }) {
 async function Discover({ userId }: { userId: string }) {
   const [trends, people] = await Promise.all([listTrends(), suggestPeople(userId)]);
   return (
-    <div className="p-5">
-      <Trending trends={trends} />
-      <WhoToFollow people={people} />
-    </div>
+    <>
+      <Empty>Look for a word, a person or a #hashtag.</Empty>
+      {/* Wide screens already show these in the side rail. */}
+      <div className="px-5 xl:hidden">
+        <Trending trends={trends} />
+        <WhoToFollow people={people} />
+      </div>
+    </>
   );
 }
 
