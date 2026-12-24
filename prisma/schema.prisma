@@ -1,0 +1,206 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String   @id
+  /// Public name in URLs and mentions. Always lower case (see the CHECK in the first migration).
+  handle        String   @unique
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  bio           String   @default("")
+  /// Index into AVATARS in src/lib/avatars.ts
+  avatar        Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions              Session[]
+  accounts              Account[]
+  posts                 Post[]
+  likes                 Like[]
+  reposts               Repost[]
+  following             Follow[]       @relation("follower")
+  followers             Follow[]       @relation("following")
+  notifications         Notification[] @relation("recipient")
+  causedNotifications   Notification[] @relation("actor")
+}
+
+/// A top-level post has no parent. A comment's parent is the post. A nested reply's
+/// parent is the comment. rootId is always the top-level post of the thread.
+model Post {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  authorId  String
+  body      String
+  parentId  String?  @db.Uuid
+  rootId    String?  @db.Uuid
+  createdAt DateTime @default(now())
+
+  author        User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent        Post?          @relation("parent", fields: [parentId], references: [id], onDelete: Cascade)
+  replies       Post[]         @relation("parent")
+  root          Post?          @relation("root", fields: [rootId], references: [id], onDelete: Cascade)
+  thread        Post[]         @relation("root")
+  photos        Photo[]
+  likes         Like[]
+  reposts       Repost[]
+  hashtags      PostHashtag[]
+  notifications Notification[]
+
+  @@index([parentId, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([authorId, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([rootId])
+}
+
+model Photo {
+  /// The file name in photo storage, made by the server.
+  key      String @id
+  postId   String @db.Uuid
+  position Int
+  alt      String @default("")
+  width    Int
+  height   Int
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, position])
+}
+
+model Like {
+  userId    String
+  postId    String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@index([postId])
+}
+
+model Repost {
+  userId    String
+  postId    String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@index([postId])
+}
+
+model Follow {
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+
+  follower  User @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+}
+
+model Hashtag {
+  /// Lower case, so #Sabr and #sabr are one topic.
+  name     String  @id
+  /// The spelling to show.
+  label    String
+  category String?
+
+  posts PostHashtag[]
+}
+
+model PostHashtag {
+  postId      String @db.Uuid
+  hashtagName String
+
+  post    Post    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  hashtag Hashtag @relation(fields: [hashtagName], references: [name], onDelete: Cascade)
+
+  @@id([postId, hashtagName])
+  @@index([hashtagName])
+}
+
+enum NotificationKind {
+  LIKE
+  REPLY
+  FOLLOW
+  REPOST
+  MENTION
+}
+
+model Notification {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  recipientId String
+  actorId     String
+  kind        NotificationKind
+  /// The liked or reposted post, or the reply / mention itself. Null for follows.
+  postId      String?          @db.Uuid
+  readAt      DateTime?
+  createdAt   DateTime         @default(now())
+
+  recipient User  @relation("recipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  actor     User  @relation("actor", fields: [actorId], references: [id], onDelete: Cascade)
+  post      Post? @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([recipientId, actorId, kind, postId])
+  @@index([recipientId, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([recipientId, readAt])
+  @@index([postId])
+}
+
+// ── Better Auth tables ──────────────────────────────────────────────────────
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
