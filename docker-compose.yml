@@ -1,0 +1,23 @@
+name: majlis
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: majlis-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: majlis
+      POSTGRES_PASSWORD: majlis
+      POSTGRES_DB: majlis
+    ports:
+      # 127.0.0.1 keeps the database reachable from this computer only.
+      - "127.0.0.1:5443:5432"
+    volumes:
+      - majlis-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U majlis"]
+      interval: 3s
+      retries: 10
+
+volumes:
+  majlis-data:
