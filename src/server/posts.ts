@@ -72,7 +72,7 @@ function matching(feed: Feed, viewerId: string): Prisma.PostWhereInput {
     case "search":
       return feed.q.startsWith("#")
         ? { hashtags: { some: { hashtagName: feed.q.slice(1).toLowerCase() } } }
-        : // ponytail: scans every post. Add a pg_trgm index when there are many.
+        : // Simple on purpose: scans every post. Add a pg_trgm index when there are many.
           { body: { contains: feed.q, mode: "insensitive" } };
   }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useToast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/toast";
 import { Icon } from "@/components/ui/icon";
 import { authClient } from "@/lib/auth-client";
 

@@ -2,7 +2,7 @@
 
 import { unstable_rethrow } from "next/navigation";
 import { useOptimistic, useState, useTransition } from "react";
-import { useToast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/toast";
 import type { Result } from "@/lib/types";
 
 type Toggle = { on: boolean; count: number };

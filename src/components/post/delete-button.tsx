@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { deletePost } from "@/actions/posts";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Icon } from "@/components/ui/icon";
-import { useToast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/toast";
 
 /** Shown only on your own posts. The server checks the owner again. */
 export function DeleteButton({ postId, noun, onDeleted }: { postId: string; noun: "post" | "reply"; onDeleted: () => void }) {

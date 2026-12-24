@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/ui/icon";
-import { useToast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/toast";
 
 export function ShareButton({ postId, iconSize = 18 }: { postId: string; iconSize?: number }) {
   const toast = useToast();

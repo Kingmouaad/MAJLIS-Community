@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { createPost } from "@/actions/posts";
 import { Avatar } from "@/components/ui/avatar";
 import { Dialog } from "@/components/ui/dialog";
-import { useToast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/toast";
 import { MAX_BODY, MAX_PHOTO_BYTES, MAX_PHOTOS } from "@/lib/limits";
 import { CharacterRing } from "./character-ring";
 import { PhotoPicker, type DraftPhoto } from "./photo-picker";

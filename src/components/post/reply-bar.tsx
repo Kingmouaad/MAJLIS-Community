@@ -5,7 +5,7 @@ import { useState, useTransition, type RefObject } from "react";
 import { createReply } from "@/actions/posts";
 import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
-import { useToast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/toast";
 import { MAX_BODY } from "@/lib/limits";
 import type { PostView } from "@/lib/types";
 

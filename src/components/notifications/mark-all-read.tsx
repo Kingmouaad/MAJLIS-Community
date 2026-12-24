@@ -3,7 +3,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { useTransition } from "react";
 import { markAllRead } from "@/actions/notifications";
-import { useToast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/toast";
 
 export function MarkAllRead() {
   const toast = useToast();

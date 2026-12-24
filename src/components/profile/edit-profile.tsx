@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { updateProfile } from "@/actions/profile";
 import { Avatar } from "@/components/ui/avatar";
 import { Dialog } from "@/components/ui/dialog";
-import { useToast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/toast";
 import { AVATARS } from "@/lib/avatars";
 import { MAX_BIO, MAX_NAME } from "@/lib/limits";
 

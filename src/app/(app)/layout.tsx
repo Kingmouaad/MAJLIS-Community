@@ -3,7 +3,7 @@ import { ComposerProvider } from "@/components/composer/composer-context";
 import { MobileTabBar, MobileTopBar } from "@/components/shell/mobile-bars";
 import { SideNav } from "@/components/shell/side-nav";
 import { SideRail } from "@/components/shell/side-rail";
-import { ToastProvider } from "@/components/ui/toast";
+import { ToastProvider } from "@/hooks/toast";
 import { countUnread } from "@/server/notifications";
 import { requireUser } from "@/server/session";
 

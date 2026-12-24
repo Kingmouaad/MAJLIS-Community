@@ -27,7 +27,7 @@ const isAfter = (a: Position, b: Position) =>
  * Take the fresh page, then keep only the loaded rows that come after it. A loaded
  * row that belongs inside the fresh page but is missing from it was deleted.
  *
- * ponytail: if more than a whole page of new posts arrives at once, the rows between
+ * Simple on purpose: if more than a whole page of new posts arrives at once, the rows between
  * the two parts are skipped until a reload. Refetch every open page if that matters.
  */
 export function mergeFirstPage<T extends Position>(first: Page<T>, loaded: Page<T>): Page<T> {

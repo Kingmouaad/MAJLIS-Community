@@ -2,7 +2,7 @@
 
 import { setRepost } from "@/actions/reactions";
 import { Icon } from "@/components/ui/icon";
-import { useToast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/toast";
 import { useToggle } from "@/hooks/use-toggle";
 import { compactCount } from "@/lib/format";
 
