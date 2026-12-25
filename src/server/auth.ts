@@ -39,6 +39,8 @@ export const auth = betterAuth({
               ...user,
               name: name.data,
               handle: handle.data,
+              // Better Auth accepts any address here. Ours is a key in photo storage, set by the server only.
+              image: null,
               avatar: Math.floor(Math.random() * AVATARS.length),
             },
           };
