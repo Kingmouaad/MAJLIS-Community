@@ -38,7 +38,7 @@ code does, why it is shaped this way, and what you can change to learn more.
 | Topic | What to know |
 | --- | --- |
 | Email | No email is sent. Addresses are not verified and a forgotten password cannot be reset. The sign-in page says so. |
-| Photos | They are saved in a local folder. That does not work on serverless hosting such as Vercel, where the disk is temporary and not shared. See [Dependency inversion](#d--dependency-inversion) for how to swap it. |
+| Photos | On your computer they are saved in a local folder. Online they go to a private Cloudflare R2 bucket through the small worker in `photos-worker/`, because the disk on Vercel is temporary. See [Dependency inversion](#d--dependency-inversion). |
 | Reposts | A repost brings the post into your followers' *Following* feed, once, with "Omar passed this on". You cannot add a comment to it. |
 | For you | It is a simple list, newest first. There is no ranking algorithm. |
 | Avatars | You choose one of eight woven tiles, drawn in `src/lib/avatars.ts`. There is no avatar upload. |
@@ -547,8 +547,9 @@ export interface PhotoStorage {
   remove(key: string): Promise<void>;
 }
 
-// The only line to change when photos move to S3, R2 or similar.
-export const photoStorage: PhotoStorage = diskStorage(process.env.UPLOAD_DIR ?? "./uploads");
+// R2 when it is set up, a local folder otherwise.
+export const photoStorage: PhotoStorage =
+  PHOTOS_URL && PHOTOS_SECRET ? remoteStorage(PHOTOS_URL, PHOTOS_SECRET) : diskStorage(UPLOAD_DIR ?? "./uploads");
 ```
 
 `src/server/photos.ts` checks and shrinks pictures and only knows `PhotoStorage`:
@@ -749,7 +750,7 @@ Three rules:
 
 From easy to hard. Run `npm test` and `npm run typecheck` after each one.
 
-1. **Change a limit.** Allow 6 photos of 4 MB each. Start in `src/lib/limits.ts`. *Hint:* one more file must grow with it. The comment in
+1. **Change a limit.** Allow 6 photos of 1 MB each. Start in `src/lib/limits.ts`. *Hint:* one more file must grow with it. The comment in
    `next.config.ts` tells you why.
 2. **A ninth avatar.** Add a tile in `src/lib/avatars.ts`. How many other files did you have to change? Which principle is that?
 3. **A "Likes" tab** on profiles, with the posts that person liked. *Hint:* add a kind to `feedSchema` in `src/lib/schemas.ts` and follow the
@@ -758,5 +759,5 @@ From easy to hard. Run `npm test` and `npm run typecheck` after each one.
    `listFollowers(viewerId, handle, cursor)` in `src/server/people.ts`, and reuse `usePagedList` and `PersonRow`.
 5. **"Omar and 2 others passed this on".** Read `listFollowing` in `src/server/posts.ts`: it keeps only the first person who brought you a post.
    *Hint:* count the arrivals per post, but keep sorting by the first one. What would happen to the cursor if you sorted by the last one?
-6. **Cloud photos.** Write `s3Storage()` next to `diskStorage` in `src/server/storage.ts`. If you must change any other file in `src/server/`,
+6. **Cloud photos.** Write `s3Storage()` next to `diskStorage` and `remoteStorage` in `src/server/storage.ts`. If you must change any other file in `src/server/`,
    ask yourself what the interface is missing.

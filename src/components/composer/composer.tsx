@@ -7,7 +7,8 @@ import { Avatar } from "@/components/ui/avatar";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/toast";
-import { MAX_BODY, MAX_PHOTO_BYTES, MAX_PHOTOS } from "@/lib/limits";
+import { MAX_BODY, MAX_PHOTOS, MAX_PICKED_BYTES } from "@/lib/limits";
+import { shrinkPhoto } from "@/lib/shrink-photo";
 import { CharacterRing } from "./character-ring";
 import { PhotoPicker, type DraftPhoto } from "./photo-picker";
 
@@ -28,11 +29,11 @@ export function Composer({ handle, avatar, onClose }: { handle: string; avatar: 
 
   function addPhotos(files: File[]) {
     // Quick feedback only. The server checks again, by content.
-    const small = files.filter((file) => file.size <= MAX_PHOTO_BYTES);
+    const small = files.filter((file) => file.size <= MAX_PICKED_BYTES);
     const fitting = small.slice(0, MAX_PHOTOS - photos.length);
     setError(
       small.length < files.length
-        ? `Each photo can be up to ${MAX_PHOTO_BYTES / 1024 / 1024} MB`
+        ? `Each photo can be up to ${MAX_PICKED_BYTES / 1024 / 1024} MB`
         : fitting.length < files.length
           ? `Add up to ${MAX_PHOTOS} photos`
           : null,
@@ -51,14 +52,18 @@ export function Composer({ handle, avatar, onClose }: { handle: string; avatar: 
   function submit(event: React.FormEvent) {
     event.preventDefault();
     if (posting) return; // Ctrl + Enter works even while the button is disabled
-    const form = new FormData();
-    form.set("body", body);
-    for (const { file, alt } of photos) {
-      form.append("photo", file);
-      form.append("alt", alt);
-    }
     setError(null);
     startTransition(async () => {
+      const form = new FormData();
+      form.set("body", body);
+      try {
+        for (const { file, alt } of photos) {
+          form.append("photo", await shrinkPhoto(file));
+          form.append("alt", alt);
+        }
+      } catch {
+        return setError("One of the photos could not be read. Remove it and try again.");
+      }
       try {
         const result = await createPost(form);
         if (!result.ok) return setError(result.error);

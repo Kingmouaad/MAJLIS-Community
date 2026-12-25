@@ -31,5 +31,35 @@ function diskStorage(folder: string): PhotoStorage {
   };
 }
 
-// The only line to change when photos move to S3, R2 or similar.
-export const photoStorage: PhotoStorage = diskStorage(process.env.UPLOAD_DIR ?? "./uploads");
+/** Cloudflare R2, through the small worker in photos-worker/. */
+function remoteStorage(address: string, secret: string): PhotoStorage {
+  async function call(method: string, key: string, body?: Uint8Array) {
+    const response = await fetch(new URL(key, address), {
+      method,
+      body: body && new Uint8Array(body),
+      headers: { Authorization: `Bearer ${secret}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok && response.status !== 404) throw new Error(`Photo storage: ${method} gave ${response.status}`);
+    return response;
+  }
+  return {
+    async save(key, bytes) {
+      if (!(await call("PUT", key, bytes)).ok) throw new Error("Photo storage was not found");
+    },
+    async read(key) {
+      const response = await call("GET", key);
+      return response.ok ? new Uint8Array(await response.arrayBuffer()) : null;
+    },
+    async remove(key) {
+      await call("DELETE", key);
+    },
+  };
+}
+
+const { PHOTOS_URL, PHOTOS_SECRET, UPLOAD_DIR } = process.env;
+
+// R2 when it is set up, a local folder otherwise.
+export const photoStorage: PhotoStorage =
+  PHOTOS_URL && PHOTOS_SECRET ? remoteStorage(PHOTOS_URL, PHOTOS_SECRET) : diskStorage(UPLOAD_DIR ?? "./uploads");
