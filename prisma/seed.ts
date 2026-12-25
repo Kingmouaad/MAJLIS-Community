@@ -1,14 +1,12 @@
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
-import sharp from "sharp";
 import type { Prisma } from "@/generated/prisma/client";
 import { hashtagsIn, mentionsIn } from "@/lib/text";
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
 import { removePhotos } from "@/server/photos";
-import { photoStorage } from "@/server/storage";
-import { drawArt } from "./seed-art";
-import { FOLLOWS, HASHTAGS, MEMBER_FIRST_NAMES, MEMBER_LAST_NAMES, PEOPLE, POSTS, type SeedPost } from "./seed-data";
+import { addImages } from "./add-images";
+import { emailOf, FOLLOWS, HASHTAGS, MEMBER_FIRST_NAMES, MEMBER_LAST_NAMES, PEOPLE, POSTS, type SeedPost } from "./seed-data";
 
 const DEMO_PASSWORD = "majlis-demo";
 /** Notifications newer than this start unread. */
@@ -19,17 +17,17 @@ const ago = (minutes: number) => new Date(now - minutes * 60_000);
 
 async function wipe() {
   const photos = await db.photo.findMany({ select: { key: true } });
+  const portraits = await db.user.findMany({ select: { image: true } });
   await db.user.deleteMany(); // posts, likes, sessions and the rest go with their user
   await db.hashtag.deleteMany();
-  await removePhotos(photos.map((photo) => photo.key));
+  await removePhotos([...photos.map(({ key }) => key), ...portraits.flatMap(({ image }) => image ?? [])]);
 }
 
 /** The people from the design can sign in, so they go through the real sign-up. */
 async function createPeople() {
   const ids = new Map<string, string>();
   for (const { handle, name, avatar, bio, joined } of PEOPLE) {
-    const email = `${handle}@majlis.example`;
-    const { user } = await auth.api.signUpEmail({ body: { email, password: DEMO_PASSWORD, name, handle } });
+    const { user } = await auth.api.signUpEmail({ body: { email: emailOf(handle), password: DEMO_PASSWORD, name, handle } });
     await db.user.update({ where: { id: user.id }, data: { avatar, bio, createdAt: new Date(joined) } });
     ids.set(handle, user.id);
   }
@@ -89,13 +87,6 @@ async function main() {
 
   async function createPost(post: SeedPost, parent?: { id: string; rootId: string; authorId: string }) {
     const authorId = idOf(post.author);
-    const photos = await Promise.all(
-      (post.photos ?? []).map(async ({ art, ...photo }, position) => {
-        const key = `${randomUUID()}.webp`;
-        await photoStorage.save(key, await sharp(Buffer.from(drawArt(art, photo))).webp({ quality: 86 }).toBuffer());
-        return { key, position, ...photo };
-      }),
-    );
     const { id } = await db.post.create({
       data: {
         authorId,
@@ -103,7 +94,6 @@ async function main() {
         createdAt: ago(post.minutesAgo),
         parentId: parent?.id,
         rootId: parent?.rootId,
-        photos: { create: photos },
         hashtags: { create: hashtagsIn(post.body).map(({ name }) => ({ hashtagName: name })) },
       },
     });
@@ -128,6 +118,7 @@ async function main() {
     }
   }
   for (const post of POSTS) await createPost(post);
+  await addImages();
 
   const followed = [
     ...PEOPLE.flatMap(({ handle, followers }) => someOf(followers).map((id) => [id, idOf(handle)])),

@@ -1,17 +1,18 @@
-import type { ArtName } from "./seed-art";
-
 // The content of the design prototype, plus a few posts with hashtags so Trending has real counts.
 // Likes and followers are scaled down (about 1:15 and 1:100), because here each one is a real row.
 
+/** `portrait` and `file` are names in prisma/seed-images/. Ibrahim keeps his tile, like everybody who joins. */
 export const PEOPLE = [
   { handle: "ibrahim.k", name: "Ibrahim K.", avatar: 0, bio: "Learning, unlearning, relearning. Notes to self, mostly.", joined: "2023-04-12", followers: 3 },
-  { handle: "yusuf.a", name: "Yusuf Adeyemi", avatar: 1, bio: "Reverting to stillness. Fajr, secondhand books, long walks.", joined: "2023-03-08", followers: 18 },
-  { handle: "aisharah", name: "Aisha Rahman", avatar: 2, bio: "Reading Ghazali slowly. Mother of two. Consistency over intensity.", joined: "2022-06-21", followers: 56 },
-  { handle: "bilal", name: "Bilal Osei", avatar: 3, bio: "Software by day, seeking khushu by night. Ask me about tafsir podcasts.", joined: "2024-01-15", followers: 9 },
-  { handle: "maryams", name: "Maryam Siddiqui", avatar: 4, bio: "Seerah study circle host. Tea enthusiast. Questions welcome.", joined: "2021-09-03", followers: 31 },
-  { handle: "ofarouk", name: "Omar Farouk", avatar: 5, bio: "Imam-in-training. Here to listen more than talk.", joined: "2023-02-17", followers: 25 },
-  { handle: "khadijanur", name: "Khadija Nur", avatar: 6, bio: "Calligrapher. The pen before the tongue.", joined: "2022-11-29", followers: 48 },
+  { handle: "yusuf.a", name: "Yusuf Adeyemi", avatar: 1, portrait: "yusuf", bio: "Reverting to stillness. Fajr, secondhand books, long walks.", joined: "2023-03-08", followers: 18 },
+  { handle: "aisharah", name: "Aisha Rahman", avatar: 2, portrait: "aisha", bio: "Reading Ghazali slowly. Mother of two. Consistency over intensity.", joined: "2022-06-21", followers: 56 },
+  { handle: "bilal", name: "Bilal Osei", avatar: 3, portrait: "bilal", bio: "Software by day, seeking khushu by night. Ask me about tafsir podcasts.", joined: "2024-01-15", followers: 9 },
+  { handle: "maryams", name: "Maryam Siddiqui", avatar: 4, portrait: "maryam", bio: "Seerah study circle host. Tea enthusiast. Questions welcome.", joined: "2021-09-03", followers: 31 },
+  { handle: "ofarouk", name: "Omar Farouk", avatar: 5, portrait: "omar", bio: "Imam-in-training. Here to listen more than talk.", joined: "2023-02-17", followers: 25 },
+  { handle: "khadijanur", name: "Khadija Nur", avatar: 6, portrait: "khadija", bio: "Calligrapher. The pen before the tongue.", joined: "2022-11-29", followers: 48 },
 ];
+
+export const emailOf = (handle: string) => `${handle}@majlis.example`;
 
 export const FOLLOWS = [
   ["ibrahim.k", "aisharah"],
@@ -36,7 +37,8 @@ export type SeedPost = {
   /** Design people who liked or reposted it, before the crowd is added. */
   likedBy?: string[];
   repostedBy?: string[];
-  photos?: { art: ArtName; alt: string; width: number; height: number }[];
+  /** Only on posts, not on replies. */
+  photos?: { file: string; alt: string }[];
   replies?: SeedPost[];
 };
 
@@ -54,7 +56,7 @@ export const POSTS: SeedPost[] = [
   {
     author: "yusuf.a", minutesAgo: 2 * h, likes: 9, reposts: 3,
     body: "Nobody tells you the hardest part of Fajr isn't waking up — it's the ten quiet minutes after, before the world gets loud. Sitting alone with your thoughts in that stillness. That quiet is the whole point.",
-    photos: [{ art: "courtyard", alt: "Drawing of a mosque courtyard at dawn, arches around a pool", width: 1200, height: 750 }],
+    photos: [{ file: "courtyard", alt: "Mosque courtyard at dawn, stone arches around a still pool" }],
     replies: [
       { author: "maryams", minutesAgo: 65, likes: 4, body: "The ten minutes after Fajr are sacred. I keep my phone in another room until the sun is fully up." },
       { author: "aisharah", minutesAgo: 70, likes: 2, likedBy: ["ibrahim.k"], body: "Saved. Needed this reminder today." },
@@ -102,12 +104,13 @@ export const POSTS: SeedPost[] = [
   {
     author: "maryams", minutesAgo: 9 * h, likes: 20, reposts: 6, repostedBy: ["ibrahim.k"],
     body: "Reminder: our Seerah study circle meets Thursday after Isha. We're on the year of sorrow this week — bring your questions, bring a friend. All welcome, no prior reading needed.",
+    photos: [{ file: "study-circle", alt: "Floor cushions in a ring around a tray with tea, before the circle starts" }],
     replies: [{ author: "yusuf.a", minutesAgo: 8 * h, likes: 1, body: "Putting Thursday in my calendar now. Been meaning to join for months." }],
   },
   {
     author: "khadijanur", minutesAgo: 11 * h, likes: 59, reposts: 14, repostedBy: ["ofarouk"],
     body: "Spent the whole afternoon on a single letter. One nun, drawn forty times — the proportions still humble me every time.",
-    photos: [{ art: "goldLetter", alt: "Drawing of the letter nun in gold leaf, measured with diamond dots", width: 960, height: 1200 }],
+    photos: [{ file: "nun", alt: "Drawing of the letter nun in gold leaf, measured with diamond dots" }],
   },
   {
     author: "ofarouk", minutesAgo: 14 * h, likes: 34, reposts: 9, likedBy: ["ibrahim.k"],
@@ -118,14 +121,14 @@ export const POSTS: SeedPost[] = [
     author: "ibrahim.k", minutesAgo: 20 * h, likes: 2, repostedBy: ["ofarouk"],
     body: "Gratitude is a muscle. Been trying to name three a day.",
   },
-  { author: "yusuf.a", minutesAgo: 1 * d + 1 * h, likes: 13, reposts: 4, body: "Finished 'The Sealed Nectar' on the train this morning. If you've never read a full seerah start to finish, start here. It quietly rewires how you read everything else." },
+  { author: "yusuf.a", minutesAgo: 1 * d + 1 * h, likes: 13, reposts: 4, body: "Finished 'The Sealed Nectar' on the train this morning. If you've never read a full seerah start to finish, start here. It quietly rewires how you read everything else.", photos: [{ file: "train-book", alt: "A closed green book on a man's knees, fields passing behind the train window" }] },
   { author: "aisharah", minutesAgo: 1 * d + 3 * h, likes: 28, reposts: 5, body: "Ramadan prep tip nobody mentions: batch-cook and freeze now. Future-you at 5pm on a fasting day will thank present-you. What's going in your freezer this year?" },
   {
     author: "maryams", minutesAgo: 1 * d + 8 * h, likes: 48, reposts: 13,
     body: "Last night's community iftar. Two hundred plates, zero leftovers, and more volunteers than we could use. This is what the deen looks like in practice.",
     photos: [
-      { art: "longTables", alt: "Drawing of three long tables from above, a plate at every place", width: 1200, height: 900 },
-      { art: "platter", alt: "Drawing of a round tray with bowls and dates", width: 1200, height: 900 },
+      { file: "iftar-tables", alt: "Long tables in a community hall, full of people eating together" },
+      { file: "iftar-tray", alt: "Round metal tray with bowls of lentil soup, dates and samosas" },
     ],
   },
   { author: "bilal", minutesAgo: 2 * d + 1 * h, likes: 26, reposts: 3, body: "Alhamdulillah for small mercies: a parking spot, a green light, a text from an old friend. Gratitude is a muscle. Been trying to name three a day." },
@@ -133,14 +136,15 @@ export const POSTS: SeedPost[] = [
   {
     author: "ofarouk", minutesAgo: 2 * d + 9 * h, likes: 40, reposts: 8,
     body: "Quiet Sunday reminder: your salah doesn't have to be perfect to be accepted. Show up broken. Show up distracted. Just show up.",
+    photos: [{ file: "mosque-shoes", alt: "Everyday shoes on the shelf at a mosque entrance" }],
     replies: [{ author: "yusuf.a", minutesAgo: 1 * d, likes: 3, body: "as @ibrahim.k said — show up broken, show up distracted, just show up." }],
   },
-  { author: "aisharah", minutesAgo: 3 * d, likes: 12, body: "Freezer inventory: lentil soup, samosas, two trays of kofta. #RamadanPrep" },
-  { author: "bilal", minutesAgo: 3 * d + 5 * h, likes: 7, body: "Phone in a drawer ten minutes before the adhan. Small change, big difference. #Khushu" },
+  { author: "aisharah", minutesAgo: 3 * d, likes: 12, body: "Freezer inventory: lentil soup, samosas, two trays of kofta. #RamadanPrep", photos: [{ file: "freezer", alt: "Open freezer drawer with tubs of soup, bags of samosas and trays of kofta" }] },
+  { author: "bilal", minutesAgo: 3 * d + 5 * h, likes: 7, body: "Phone in a drawer ten minutes before the adhan. Small change, big difference. #Khushu", photos: [{ file: "phone-drawer", alt: "A hand closing a wooden drawer with a switched-off phone and prayer beads in it" }] },
   { author: "maryams", minutesAgo: 4 * d, likes: 11, body: "Notes from this week are up on the board by the door. #SeerahCircle" },
   { author: "yusuf.a", minutesAgo: 4 * d + 7 * h, likes: 9, body: "Patience is not waiting. It is how you behave while you wait. #Sabr" },
   { author: "ofarouk", minutesAgo: 5 * d, likes: 15, body: "Sleep early this week and shift your mornings now, not on day one. #RamadanPrep" },
-  { author: "khadijanur", minutesAgo: 5 * d + 6 * h, likes: 14, body: "One line, forty tries. The ink teaches #Sabr better than I can." },
+  { author: "khadijanur", minutesAgo: 5 * d + 6 * h, likes: 14, body: "One line, forty tries. The ink teaches #Sabr better than I can.", photos: [{ file: "reed-pens", alt: "Reed pens, an open ink pot and a stained cloth on a desk" }] },
   { author: "aisharah", minutesAgo: 6 * d, likes: 10, body: "Read the translation of what you will recite before you stand up. #Khushu" },
   { author: "yusuf.a", minutesAgo: 6 * d + 3 * h, likes: 6, body: "A page a day starting now, so the first week is not a shock. #RamadanPrep" },
   { author: "ofarouk", minutesAgo: 7 * d, likes: 8, body: "Lower your gaze to one spot and keep it there. #Khushu" },
