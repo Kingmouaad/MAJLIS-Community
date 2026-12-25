@@ -57,7 +57,8 @@ async function createMembers() {
 }
 
 async function main() {
-  if (process.env.NODE_ENV === "production") throw new Error("The seed deletes all data. Not in production.");
+  const { hostname } = new URL(process.env.DATABASE_URL ?? "");
+  if (!["localhost", "127.0.0.1"].includes(hostname)) throw new Error(`The seed deletes all data, so it only runs on a local database. This one is on ${hostname}.`);
   await wipe();
   const people = await createPeople();
   const crowd = await createMembers();
