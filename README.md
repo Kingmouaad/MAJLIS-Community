@@ -41,8 +41,8 @@ code does, why it is shaped this way, and what you can change to learn more.
 | Photos | On your computer they are saved in a local folder. Online they go to a private Cloudflare R2 bucket through the small worker in `photos-worker/`, because the disk on Vercel is temporary. See [Dependency inversion](#d--dependency-inversion). |
 | Reposts | A repost brings the post into your followers' *Following* feed, once, with "Omar passed this on". You cannot add a comment to it. |
 | For you | It is a simple list, newest first. There is no ranking algorithm. |
-| Avatars | You choose one of eight woven tiles, drawn in `src/lib/avatars.ts`. There is no avatar upload. |
-| Demo photos | They are drawings made by `prisma/seed-art.ts`, not photos. |
+| Avatars | You choose one of eight woven tiles, drawn in `src/lib/avatars.ts`. There is no picture upload. `user.image` can hold the key of a stored portrait, which `Avatar` then shows instead of the tile. Only the example people have one. |
+| Example pictures | The portraits and photos of the example people are AI-generated. They show nobody real. They are in `prisma/seed-images/`. |
 | Seed numbers | The design showed 5,620 followers. Here every like and follower is a real row, so the seed uses smaller numbers. |
 | Rate limits | Better Auth limits sign-in and sign-up tries in production mode. Posting and liking have no limit yet. |
 
@@ -83,6 +83,8 @@ The other people from the design use the same password: `yusuf.a@`, `aisharah@`,
 
 > `npm run db:seed` **deletes everything in the database first**, including accounts you made. Run it again
 > whenever you want a clean demo.
+
+Was your database seeded before the example people had pictures? `npm run db:images` adds them and deletes nothing you made.
 
 Other commands: `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` then `npm start`.
 
@@ -155,7 +157,8 @@ prisma/
   migrations/            the SQL that builds the tables, in order
   seed.ts                fills the database
   seed-data.ts           the content from the design
-  seed-art.ts            the drawings on the demo posts
+  add-images.ts          gives the example people and posts their pictures
+  seed-images/           those pictures (AI-generated, nobody real)
 src/
   app/                   URLs. Each page.tsx loads data and puts components together
     (auth)/              sign-in and sign-up, for visitors
@@ -217,7 +220,8 @@ erDiagram
          string handle UK
          string email UK
          string bio
-         int avatar }
+         int avatar
+         string image "photo key or null" }
   Post { uuid id PK
          string authorId FK
          string body
