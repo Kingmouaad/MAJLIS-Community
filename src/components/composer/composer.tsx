@@ -4,6 +4,7 @@ import { unstable_rethrow, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createPost } from "@/actions/posts";
 import { Avatar } from "@/components/ui/avatar";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/toast";
 import { MAX_BODY, MAX_PHOTO_BYTES, MAX_PHOTOS } from "@/lib/limits";
@@ -16,6 +17,7 @@ export function Composer({ handle, avatar, onClose }: { handle: string; avatar: 
   const [body, setBody] = useState("");
   const [photos, setPhotos] = useState<DraftPhoto[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [discarding, setDiscarding] = useState(false);
   const [posting, startTransition] = useTransition();
   const urls = useRef<string[]>([]);
 
@@ -42,11 +44,13 @@ export function Composer({ handle, avatar, onClose }: { handle: string; avatar: 
 
   function close() {
     if (posting) return;
-    if (empty || window.confirm("Discard this post?")) onClose();
+    if (empty) onClose();
+    else setDiscarding(true);
   }
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
+    if (posting) return; // Ctrl + Enter works even while the button is disabled
     const form = new FormData();
     form.set("body", body);
     for (const { file, alt } of photos) {
@@ -60,7 +64,8 @@ export function Composer({ handle, avatar, onClose }: { handle: string; avatar: 
         if (!result.ok) return setError(result.error);
         onClose();
         router.push("/");
-        toast("Your reflection is live");
+        window.scrollTo({ top: 0 });
+        toast("Your reflection is in the room", true);
       } catch (error) {
         unstable_rethrow(error);
         setError("That did not post. Your text is still here, so try again.");
@@ -69,7 +74,8 @@ export function Composer({ handle, avatar, onClose }: { handle: string; avatar: 
   }
 
   return (
-    <Dialog label="New post" onClose={close}>
+    // The whole screen on phones: a sheet at the bottom would sit behind the keyboard.
+    <Dialog label="New post" onClose={close} className="max-md:h-dvh max-md:max-h-none max-md:border-0">
       <form onSubmit={submit}>
         <div className="flex items-center justify-between border-b-2 border-line px-4 py-3">
           <button type="button" className="btn btn-ghost text-ink" onClick={close}>Cancel</button>
@@ -85,9 +91,12 @@ export function Composer({ handle, avatar, onClose }: { handle: string; avatar: 
               data-autofocus
               value={body}
               onChange={(event) => setBody(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) event.currentTarget.form?.requestSubmit();
+              }}
               aria-label="Your post"
               placeholder="Share a reflection…"
-              className="field-sizing-content max-h-[45dvh] min-h-[120px] w-full resize-none bg-transparent text-lg leading-normal caret-accent outline-none placeholder:text-muted"
+              className="field-sizing-content max-h-[45dvh] min-h-[120px] w-full resize-none bg-transparent text-xl leading-normal caret-accent outline-none placeholder:text-muted"
             />
             <PhotoPicker
               photos={photos}
@@ -103,6 +112,16 @@ export function Composer({ handle, avatar, onClose }: { handle: string; avatar: 
           <CharacterRing length={body.length} />
         </div>
       </form>
+      {discarding && (
+        <ConfirmDialog
+          title="Discard this post?"
+          detail="Your words and photos are not saved anywhere else."
+          action="Discard"
+          busy={false}
+          onConfirm={onClose}
+          onClose={() => setDiscarding(false)}
+        />
+      )}
     </Dialog>
   );
 }

@@ -30,7 +30,7 @@ export function NotificationRow({ group }: { group: NotificationGroup }) {
         <Avatar avatar={actor.avatar} size={42} />
         <span
           aria-hidden
-          className={`absolute -bottom-1 -right-1.5 flex size-[22px] items-center justify-center border-2 border-bg text-[11px] font-black text-white ${kind === "LIKE" || kind === "REPOST" ? "bg-accent" : "bg-[#7d7979]"}`}
+          className={`absolute -bottom-1 -right-1.5 flex size-[22px] items-center justify-center border-2 border-bg text-[11px] font-black ${kind === "LIKE" || kind === "REPOST" ? "bg-accent text-on-accent" : "bg-ink text-bg"}`}
         >
           {icon === "@" ? "@" : <Icon name={icon} size={12} className={kind === "LIKE" ? "fill-current" : undefined} />}
         </span>

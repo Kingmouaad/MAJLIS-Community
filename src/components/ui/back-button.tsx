@@ -9,7 +9,7 @@ export function BackButton() {
     <button
       type="button"
       aria-label="Back"
-      className="btn btn-secondary size-9 flex-none p-0"
+      className="btn btn-secondary size-9 flex-none p-0 max-md:size-11"
       // Opened from a shared link there is nothing to go back to.
       onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))}
     >

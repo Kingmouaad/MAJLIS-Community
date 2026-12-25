@@ -32,6 +32,14 @@ test("mergeFirstPage keeps rows that the new ones pushed off page one", () => {
   assert.equal(ids(mergeFirstPage(first, loaded)), "dcb");
 });
 
+test("a repost is placed by when it reached you, not by when it was written", () => {
+  const passedOn = { ...row("a", 1), reachedAt: row("a", 9).createdAt };
+  const rows = [passedOn, row("d", 4), row("c", 3)];
+  assert.equal(toPage(rows, 1).nextCursor, encodeCursor(row("a", 9)));
+  const merged = mergeFirstPage({ items: [row("e", 10), passedOn], nextCursor: "after-a" }, { items: rows, nextCursor: null });
+  assert.equal(ids(merged), "eadc");
+});
+
 test("rows with the same time are ordered by id", () => {
   const loaded = { items: [row("c", 1), row("b", 1), row("a", 1)], nextCursor: null };
   const first = { items: [row("c", 1), row("b", 1)], nextCursor: "after-b" };

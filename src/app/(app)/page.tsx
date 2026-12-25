@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { ComposeButton } from "@/components/composer/compose-button";
+import { Room, ROOM_SEATS } from "@/components/home/room";
 import { PostList } from "@/components/post/post-list";
-import { Avatar } from "@/components/ui/avatar";
 import { Empty } from "@/components/ui/empty";
+import { Mark } from "@/components/ui/mark";
 import { Tabs } from "@/components/ui/tabs";
+import { listVoices } from "@/server/people";
 import { listPosts } from "@/server/posts";
 import { requireUser } from "@/server/session";
 
@@ -11,7 +12,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const user = await requireUser();
   const following = (await searchParams).tab === "following";
   const feed = { kind: following ? "following" : "foryou" } as const;
-  const first = await listPosts(user.id, feed, null);
+  const [first, voices] = await Promise.all([listPosts(user.id, feed, null), listVoices(ROOM_SEATS)]);
 
   return (
     <>
@@ -25,11 +26,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           ]}
         />
       </div>
-      <ComposeButton className="hidden w-full items-center gap-3.5 border-b-2 border-line px-5 py-4 text-left -outline-offset-2 md:flex">
-        <Avatar avatar={user.avatar ?? 0} size={44} />
-        <span className="flex-1 text-[17px] text-muted">Share a reflection…</span>
-        <span aria-hidden className="btn btn-primary">Post</span>
-      </ComposeButton>
+      <Room voices={voices} me={user.handle} />
       <PostList
         key={feed.kind}
         feed={feed}
@@ -44,7 +41,11 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             <Empty title="Nothing here yet">Be the first to share a reflection.</Empty>
           )
         }
-        end={<Empty>You&apos;re all caught up. Come back after Maghrib.</Empty>}
+        end={
+          <Empty art={<Mark filled className="mx-auto mb-4 size-16 text-ink" />}>
+            You&apos;re all caught up. Come back after Maghrib.
+          </Empty>
+        }
       />
     </>
   );

@@ -28,8 +28,8 @@ export function PostList({
   return (
     <div ref={ref}>
       {list.items.length === 0 && empty}
-      {list.items.map((post) => (
-        <PostCard key={post.id} post={post} onDeleted={() => list.remove(post.id)} />
+      {list.items.map((post, i) => (
+        <PostCard key={post.id} post={post} eager={i < 2} onDeleted={() => list.remove(post.id)} />
       ))}
       {list.hasMore && <LoadMore loading={list.loading} failed={list.failed} onLoad={list.loadMore} />}
       {!list.hasMore && list.items.length > 0 && end}

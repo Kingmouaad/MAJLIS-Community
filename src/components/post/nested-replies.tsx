@@ -14,6 +14,7 @@ export function NestedReplies({
   commentId,
   preview,
   own,
+  freshId,
   total,
   onReply,
   onDeleted,
@@ -22,6 +23,7 @@ export function NestedReplies({
   preview: PostView[];
   /** Replies the reader just wrote: shown at the end even while others are still folded. */
   own: PostView[];
+  freshId: string | null;
   total: number;
   onReply: (reply: PostView) => void;
   onDeleted: (id: string) => void;
@@ -50,11 +52,12 @@ export function NestedReplies({
 
   if (total === 0) return null;
   return (
-    <div className="ml-6 border-l-2 border-line">
+    <div className="ml-9 border-l-2 border-line">
       {shown.map((reply) => (
         <Comment
           key={reply.id}
           comment={reply}
+          fresh={reply.id === freshId}
           onReply={() => onReply(reply)}
           onDeleted={() => {
             setExtra((current) => current.filter((item) => item.id !== reply.id));
@@ -63,7 +66,7 @@ export function NestedReplies({
         />
       ))}
       {hidden > 0 && (
-        <button type="button" onClick={showMore} disabled={loading} className="flex items-center gap-2 px-5 pb-3.5 pt-2 text-[13px] font-black text-accent hover:underline">
+        <button type="button" onClick={showMore} disabled={loading} className="flex min-h-11 items-center gap-2 px-5 text-[13px] font-black text-accent hover:underline">
           <span aria-hidden className="h-0.5 w-6 bg-line" />
           {loading ? "Loading…" : failed ? "That did not load. Try again" : `Show ${hidden} more ${hidden === 1 ? "reply" : "replies"}`}
         </button>

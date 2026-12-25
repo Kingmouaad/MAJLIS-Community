@@ -1,3 +1,5 @@
+import type { ArtName } from "./seed-art";
+
 // The content of the design prototype, plus a few posts with hashtags so Trending has real counts.
 // Likes and followers are scaled down (about 1:15 and 1:100), because here each one is a real row.
 
@@ -34,7 +36,7 @@ export type SeedPost = {
   /** Design people who liked or reposted it, before the crowd is added. */
   likedBy?: string[];
   repostedBy?: string[];
-  photos?: { alt: string; width: number; height: number }[];
+  photos?: { art: ArtName; alt: string; width: number; height: number }[];
   replies?: SeedPost[];
 };
 
@@ -52,7 +54,7 @@ export const POSTS: SeedPost[] = [
   {
     author: "yusuf.a", minutesAgo: 2 * h, likes: 9, reposts: 3,
     body: "Nobody tells you the hardest part of Fajr isn't waking up — it's the ten quiet minutes after, before the world gets loud. Sitting alone with your thoughts in that stillness. That quiet is the whole point.",
-    photos: [{ alt: "mosque courtyard, dawn", width: 1200, height: 750 }],
+    photos: [{ art: "courtyard", alt: "Drawing of a mosque courtyard at dawn, arches around a pool", width: 1200, height: 750 }],
     replies: [
       { author: "maryams", minutesAgo: 65, likes: 4, body: "The ten minutes after Fajr are sacred. I keep my phone in another room until the sun is fully up." },
       { author: "aisharah", minutesAgo: 70, likes: 2, likedBy: ["ibrahim.k"], body: "Saved. Needed this reminder today." },
@@ -103,9 +105,9 @@ export const POSTS: SeedPost[] = [
     replies: [{ author: "yusuf.a", minutesAgo: 8 * h, likes: 1, body: "Putting Thursday in my calendar now. Been meaning to join for months." }],
   },
   {
-    author: "khadijanur", minutesAgo: 11 * h, likes: 59, reposts: 14,
-    body: "Spent the whole afternoon on a single word. 'Bismillah' in thuluth — the proportions still humble me every time.",
-    photos: [{ alt: "gold-leaf calligraphy", width: 960, height: 1200 }],
+    author: "khadijanur", minutesAgo: 11 * h, likes: 59, reposts: 14, repostedBy: ["ofarouk"],
+    body: "Spent the whole afternoon on a single letter. One nun, drawn forty times — the proportions still humble me every time.",
+    photos: [{ art: "goldLetter", alt: "Drawing of the letter nun in gold leaf, measured with diamond dots", width: 960, height: 1200 }],
   },
   {
     author: "ofarouk", minutesAgo: 14 * h, likes: 34, reposts: 9, likedBy: ["ibrahim.k"],
@@ -122,8 +124,8 @@ export const POSTS: SeedPost[] = [
     author: "maryams", minutesAgo: 1 * d + 8 * h, likes: 48, reposts: 13,
     body: "Last night's community iftar. Two hundred plates, zero leftovers, and more volunteers than we could use. This is what the deen looks like in practice.",
     photos: [
-      { alt: "community iftar, hall", width: 1200, height: 900 },
-      { alt: "volunteers plating", width: 1200, height: 900 },
+      { art: "longTables", alt: "Drawing of three long tables from above, a plate at every place", width: 1200, height: 900 },
+      { art: "platter", alt: "Drawing of a round tray with bowls and dates", width: 1200, height: 900 },
     ],
   },
   { author: "bilal", minutesAgo: 2 * d + 1 * h, likes: 26, reposts: 3, body: "Alhamdulillah for small mercies: a parking spot, a green light, a text from an old friend. Gratitude is a muscle. Been trying to name three a day." },

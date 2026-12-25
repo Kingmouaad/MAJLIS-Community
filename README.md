@@ -22,15 +22,16 @@ code does, why it is shaped this way, and what you can change to learn more.
 
 ## 1. What it does
 
-- **Home feed** with two tabs: *For you* (everyone, newest first) and *Following* (you and the people you follow).
-- **Composer** with a 500-character ring, up to 4 photos, drag and drop, and a description for each photo.
+- **The room**: on top of Home, the last seven people who spoke sit in an arc, seen from above. The place in front is yours.
+- **Home feed** with two tabs: *For you* (everyone, newest first) and *Following* (what the people you follow wrote or passed on).
+- **Composer** with a 500-character ring, up to 4 photos, drag and drop, and a description for each photo. It fills the screen on phones.
 - **Post page** with replies in two levels, "Show more replies", and a reply bar.
 - **Likes, reposts and follows** that react at once and roll back if the server says no.
 - **Profiles** with posts, replies and media tabs, and an edit form.
 - **Notifications** for likes, replies, follows, reposts and mentions, with an unread badge and "Mark all read".
 - **Trending** hashtags, **who to follow**, and **search** for posts, people and hashtags.
 - **Light and dark theme**, remembered without a flash of the wrong colours.
-- Works from 375px phones to wide screens, with a tab bar on phones.
+- Works from 360px phones to wide screens, with a tab bar on phones.
 
 **What is simplified or only for the demo**
 
@@ -38,9 +39,10 @@ code does, why it is shaped this way, and what you can change to learn more.
 | --- | --- |
 | Email | No email is sent. Addresses are not verified and a forgotten password cannot be reset. The sign-in page says so. |
 | Photos | They are saved in a local folder. That does not work on serverless hosting such as Vercel, where the disk is temporary and not shared. See [Dependency inversion](#d--dependency-inversion) for how to swap it. |
-| Reposts | A repost is counted and the author is told, as in the design. It does not add the post to your followers' feeds. This is exercise 5. |
+| Reposts | A repost brings the post into your followers' *Following* feed, once, with "Omar passed this on". You cannot add a comment to it. |
 | For you | It is a simple list, newest first. There is no ranking algorithm. |
-| Avatars | You choose one of eight gradients from the design. There is no avatar upload. |
+| Avatars | You choose one of eight woven tiles, drawn in `src/lib/avatars.ts`. There is no avatar upload. |
+| Demo photos | They are drawings made by `prisma/seed-art.ts`, not photos. |
 | Seed numbers | The design showed 5,620 followers. Here every like and follower is a real row, so the seed uses smaller numbers. |
 | Rate limits | Better Auth limits sign-in and sign-up tries in production mode. Posting and liking have no limit yet. |
 
@@ -153,6 +155,7 @@ prisma/
   migrations/            the SQL that builds the tables, in order
   seed.ts                fills the database
   seed-data.ts           the content from the design
+  seed-art.ts            the drawings on the demo posts
 src/
   app/                   URLs. Each page.tsx loads data and puts components together
     (auth)/              sign-in and sign-up, for visitors
@@ -160,7 +163,8 @@ src/
     api/auth/[...all]/   the routes Better Auth answers
     media/[key]/         sends an uploaded photo, after checking the session
   components/
-    ui/                  small general pieces: dialog, tabs, icon, avatar
+    ui/                  small general pieces: dialog, tabs, icon, avatar, the logo (mark)
+    home/                the room on top of the home feed
     shell/               the frame around pages: navigation, side rail, search box
     post/                cards, threads, like, repost and delete buttons
     composer/            the "New post" dialog
@@ -481,7 +485,7 @@ and break deleting. You also cannot test the hashtag rule without starting a dat
 
 *Add behaviour without changing code that works.* **Fits loosely.**
 
-Home, Following, the three profile tabs and search all use the same query, paging and `loadPosts` action. They differ
+For you, the three profile tabs and search all use the same query, paging and `loadPosts` action. They differ
 in one function, `matching` in `src/server/posts.ts`:
 
 ```ts
@@ -493,8 +497,9 @@ case "replies":
 
 To add a "Liked posts" tab you add one line to `feedSchema`, one `case`, and the tab. Paging and cards stay untouched.
 
-**To be honest:** you do edit the `switch`. A purist would build a system where feeds register themselves. For six feeds that
-is more code to read for no gain. TypeScript also helps here: forget the `case` and the build fails.
+**To be honest:** you do edit the `switch`. A purist would build a system where feeds register themselves. For so few feeds that
+is more code to read for no gain. *Following* shows the limit: it is sorted by when a post reached you, not by when it was
+written, so it needs its own query, `listFollowing`. TypeScript also helps here: forget the `case` and the build fails.
 
 **Without it:** six almost equal functions with six copies of the paging logic, and a bug fixed in five of them.
 
@@ -692,8 +697,11 @@ If the post is not yours, nothing matches and nothing is deleted. Hiding the but
 | --- | --- |
 | `src/hooks/motion.ts` | `useEntrance`: elements with `data-enter` rise into place in a stagger. New rows from "load more" animate, old ones do not. |
 | `src/components/ui/dialog.tsx` | A sheet from the bottom on phones, a small rise on larger screens. |
-| `src/components/post/like-button.tsx` | The heart pops. |
+| `src/components/post/like-button.tsx` | The heart pops and an eight-point star opens around it. |
 | `src/components/ui/count-up.tsx` | Follower numbers count up. |
+
+The logo moves with plain CSS (`.mark` in `src/app/globals.css`). On the welcome page the seats gather one by one, and your seat
+slides in when the form is complete: `:has(form:valid)` knows that without any script. The same seat fills in the message after you post.
 
 Three rules:
 
@@ -743,12 +751,12 @@ From easy to hard. Run `npm test` and `npm run typecheck` after each one.
 
 1. **Change a limit.** Allow 6 photos of 4 MB each. Start in `src/lib/limits.ts`. *Hint:* one more file must grow with it. The comment in
    `next.config.ts` tells you why.
-2. **A ninth avatar.** Add a gradient in `src/lib/avatars.ts`. How many other files did you have to change? Which principle is that?
+2. **A ninth avatar.** Add a tile in `src/lib/avatars.ts`. How many other files did you have to change? Which principle is that?
 3. **A "Likes" tab** on profiles, with the posts that person liked. *Hint:* add a kind to `feedSchema` in `src/lib/schemas.ts` and follow the
    TypeScript errors. The list is sorted by when the post was written. What would it take to sort by when it was liked?
 4. **Followers page.** Make the numbers on a profile open a list of people at `/u/[handle]/followers`. *Hint:* write
    `listFollowers(viewerId, handle, cursor)` in `src/server/people.ts`, and reuse `usePagedList` and `PersonRow`.
-5. **Reposts in the Following feed.** Show "Omar reposted" above a post. *Hint:* the feed is now sorted by *when it reached you*, so the cursor
-   must hold that time. What happens when two people you follow repost the same post?
+5. **"Omar and 2 others passed this on".** Read `listFollowing` in `src/server/posts.ts`: it keeps only the first person who brought you a post.
+   *Hint:* count the arrivals per post, but keep sorting by the first one. What would happen to the cursor if you sorted by the last one?
 6. **Cloud photos.** Write `s3Storage()` next to `diskStorage` in `src/server/storage.ts`. If you must change any other file in `src/server/`,
    ask yourself what the interface is missing.

@@ -1,10 +1,10 @@
 import "server-only";
-import { toPage } from "@/lib/pagination";
+import { decodeCursor, toPage } from "@/lib/pagination";
 import type { Feed } from "@/lib/schemas";
 import { hashtagsIn, mentionsIn } from "@/lib/text";
 import { placeReply } from "@/lib/thread";
 import type { CommentView, Page, PostView } from "@/lib/types";
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { db, type Tx } from "./db";
 import { newerThan, olderThan } from "./keyset";
 import { notify } from "./notifications";
@@ -13,6 +13,7 @@ import { removePhotos, savePhotos } from "./photos";
 const FEED_PAGE = 8;
 const COMMENT_PAGE = 10;
 const NESTED_PREVIEW = 2;
+const VOICES = 3;
 
 const newestFirst = [{ createdAt: "desc" }, { id: "desc" }] satisfies Prisma.PostOrderByWithRelationInput[];
 const oldestFirst = [{ createdAt: "asc" }, { id: "asc" }] satisfies Prisma.PostOrderByWithRelationInput[];
@@ -30,6 +31,8 @@ const cardFields = (viewerId: string) =>
     photos: { orderBy: { position: "asc" }, select: { key: true, alt: true, width: true, height: true } },
     likes: { where: { userId: viewerId }, select: { userId: true } },
     reposts: { where: { userId: viewerId }, select: { userId: true } },
+    // Distinct is worked out in memory, so this reads each thread on the page. Fine for short threads.
+    thread: { distinct: ["authorId"], orderBy: newestFirst, take: VOICES, select: { author: { select: { avatar: true } } } },
     _count: { select: { likes: true, reposts: true, thread: true, replies: true } },
   }) satisfies Prisma.PostSelect;
 
@@ -45,6 +48,7 @@ function toView(row: CardRow, viewerId: string): PostView {
     createdAt: row.createdAt,
     photos: row.photos.map(({ key, ...photo }) => ({ ...photo, src: `/media/${key}` })),
     replyingTo: row.parent?.author.handle ?? null,
+    voices: row.thread.map((reply) => reply.author.avatar),
     likeCount: row._count.likes,
     replyCount: row.rootId ? row._count.replies : row._count.thread,
     repostCount: row._count.reposts,
@@ -54,15 +58,10 @@ function toView(row: CardRow, viewerId: string): PostView {
   };
 }
 
-function matching(feed: Feed, viewerId: string): Prisma.PostWhereInput {
+function matching(feed: Exclude<Feed, { kind: "following" }>): Prisma.PostWhereInput {
   switch (feed.kind) {
     case "foryou":
       return { parentId: null };
-    case "following":
-      return {
-        parentId: null,
-        author: { OR: [{ id: viewerId }, { followers: { some: { followerId: viewerId } } }] },
-      };
     case "posts":
       return { parentId: null, author: { handle: feed.handle } };
     case "replies":
@@ -77,13 +76,53 @@ function matching(feed: Feed, viewerId: string): Prisma.PostWhereInput {
   }
 }
 
+/**
+ * What the people you follow wrote or passed on, sorted by when it reached you. A post comes in once,
+ * the first time: a second repost, or a repost of someone you already follow, does not lift it again.
+ * SQL by hand, because Prisma cannot sort one list by a time from two tables.
+ */
+async function listFollowing(viewerId: string, cursor: string | null): Promise<Page<PostView>> {
+  const last = cursor && decodeCursor(cursor);
+  const after = last
+    ? Prisma.sql`WHERE ("reachedAt", id) < (${last.createdAt.toISOString()}::timestamp, ${last.id}::uuid)`
+    : Prisma.empty;
+  const reached = await db.$queryRaw<{ id: string; reachedAt: Date; passedOnBy: string | null }[]>`
+    WITH circle AS (
+      SELECT "followingId" AS id FROM "Follow" WHERE "followerId" = ${viewerId} UNION SELECT ${viewerId}
+    ), arrivals AS (
+      SELECT id, "createdAt" AS "reachedAt", NULL AS "passedOnBy"
+      FROM "Post" WHERE "parentId" IS NULL AND "authorId" IN (SELECT id FROM circle)
+      UNION ALL
+      SELECT p.id, r."createdAt", u.name
+      FROM "Repost" r JOIN "Post" p ON p.id = r."postId" JOIN "User" u ON u.id = r."userId"
+      WHERE r."userId" IN (SELECT id FROM circle) AND r."userId" <> ${viewerId}
+        AND p."authorId" NOT IN (SELECT id FROM circle)
+    ), first_arrivals AS (
+      SELECT DISTINCT ON (id) * FROM arrivals ORDER BY id, "reachedAt", "passedOnBy"
+    )
+    SELECT * FROM first_arrivals ${after} ORDER BY "reachedAt" DESC, id DESC LIMIT ${FEED_PAGE + 1}`;
+  const rows = await db.post.findMany({
+    where: { id: { in: reached.map(({ id }) => id) } },
+    select: cardFields(viewerId),
+  });
+  const views = new Map(rows.map((row) => [row.id, toView(row, viewerId)]));
+  return toPage(
+    reached.flatMap(({ id, reachedAt, passedOnBy }) => {
+      const view = views.get(id); // missing only when it was deleted between the two queries
+      return view ? [{ ...view, reachedAt, passedOnBy: passedOnBy ?? undefined }] : [];
+    }),
+    FEED_PAGE,
+  );
+}
+
 export async function listPosts(
   viewerId: string,
   feed: Feed,
   cursor: string | null,
 ): Promise<Page<PostView>> {
+  if (feed.kind === "following") return listFollowing(viewerId, cursor);
   const rows = await db.post.findMany({
-    where: { AND: [matching(feed, viewerId), olderThan(cursor)] },
+    where: { AND: [matching(feed), olderThan(cursor)] },
     orderBy: newestFirst,
     take: FEED_PAGE + 1,
     select: cardFields(viewerId),

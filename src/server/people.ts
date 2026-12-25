@@ -1,5 +1,5 @@
 import "server-only";
-import type { Person, ProfileView } from "@/lib/types";
+import type { Person, ProfileView, Voice } from "@/lib/types";
 import { db } from "./db";
 
 const personFields = { handle: true, name: true, avatar: true } as const;
@@ -38,6 +38,18 @@ export async function updateProfile(
   profile: { name: string; bio: string; avatar: number },
 ) {
   await db.user.update({ where: { id: userId }, data: profile });
+}
+
+/** The last people who spoke, in a post or a reply, most recent first. */
+export async function listVoices(take: number): Promise<Voice[]> {
+  // Prisma's distinct runs in memory, so look at recent posts only.
+  const recent = await db.post.findMany({
+    orderBy: { createdAt: "desc" },
+    take: 100,
+    distinct: ["authorId"],
+    select: { createdAt: true, author: { select: personFields } },
+  });
+  return recent.slice(0, take).map(({ createdAt, author }) => ({ ...author, spokeAt: createdAt }));
 }
 
 /** The most followed people the viewer does not follow yet. */

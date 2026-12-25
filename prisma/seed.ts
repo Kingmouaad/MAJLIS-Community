@@ -7,6 +7,7 @@ import { auth } from "@/server/auth";
 import { db } from "@/server/db";
 import { removePhotos } from "@/server/photos";
 import { photoStorage } from "@/server/storage";
+import { drawArt } from "./seed-art";
 import { FOLLOWS, HASHTAGS, MEMBER_FIRST_NAMES, MEMBER_LAST_NAMES, PEOPLE, POSTS, type SeedPost } from "./seed-data";
 
 const DEMO_PASSWORD = "majlis-demo";
@@ -15,15 +16,6 @@ const UNREAD_MINUTES = 4 * 60;
 
 const now = Date.now();
 const ago = (minutes: number) => new Date(now - minutes * 60_000);
-
-/** Diagonal stripes, like the placeholders in the design. No real photos of real people. */
-async function placeholder(width: number, height: number) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
-    <defs><pattern id="s" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <rect width="44" height="44" fill="#eae7e7"/><rect width="22" height="44" fill="#d7d3d3"/>
-    </pattern></defs><rect width="100%" height="100%" fill="url(#s)"/></svg>`;
-  return sharp(Buffer.from(svg)).webp().toBuffer();
-}
 
 async function wipe() {
   const photos = await db.photo.findMany({ select: { key: true } });
@@ -97,9 +89,9 @@ async function main() {
   async function createPost(post: SeedPost, parent?: { id: string; rootId: string; authorId: string }) {
     const authorId = idOf(post.author);
     const photos = await Promise.all(
-      (post.photos ?? []).map(async (photo, position) => {
+      (post.photos ?? []).map(async ({ art, ...photo }, position) => {
         const key = `${randomUUID()}.webp`;
-        await photoStorage.save(key, await placeholder(photo.width, photo.height));
+        await photoStorage.save(key, await sharp(Buffer.from(drawArt(art, photo))).webp({ quality: 86 }).toBuffer());
         return { key, position, ...photo };
       }),
     );

@@ -20,10 +20,10 @@ export function MediaGrid({ feed, first, empty }: { feed: Feed; first: Page<Post
     <div ref={ref}>
       {list.items.length === 0 && empty}
       <div className="grid grid-cols-2 gap-[3px] p-[3px]">
-        {list.items.flatMap((post) =>
+        {list.items.flatMap((post, i) =>
           post.photos.map((photo) => (
             <Link key={photo.src} href={`/post/${post.threadId}`} data-enter className="block">
-              <PhotoTile photo={photo} className="aspect-square" />
+              <PhotoTile photo={photo} eager={i < 2} className="aspect-square" />
             </Link>
           )),
         )}

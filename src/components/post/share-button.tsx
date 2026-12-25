@@ -14,7 +14,7 @@ export function ShareButton({ postId, iconSize = 18 }: { postId: string; iconSiz
     }
   }
   return (
-    <button type="button" aria-label="Copy link" title="Share" onClick={share} className="px-2 py-1.5 text-muted hover:text-accent">
+    <button type="button" aria-label="Copy link" title="Share" onClick={share} className="tap px-2">
       <Icon name="share" size={iconSize} />
     </button>
   );

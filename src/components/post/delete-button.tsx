@@ -30,7 +30,7 @@ export function DeleteButton({ postId, noun, onDeleted }: { postId: string; noun
 
   return (
     <>
-      <button type="button" aria-label={`Delete ${noun}`} title="Delete" onClick={() => setAsking(true)} className="p-1 text-muted hover:text-accent">
+      <button type="button" aria-label={`Delete ${noun}`} title="Delete" onClick={() => setAsking(true)} className={`tap ${noun === "post" ? "-my-2 -mr-2" : ""}`}>
         <Icon name="trash" size={15} />
       </button>
       {asking && (

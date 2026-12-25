@@ -18,7 +18,7 @@ export function SideLink({ href, icon, label, badge = 0, className = "" }: NavLi
       <span className="relative">
         <Icon name={icon} size={22} />
         {badge > 0 && (
-          <span aria-hidden className="absolute -right-1.5 -top-1 flex h-4 min-w-4 items-center justify-center bg-accent px-0.5 text-[9px] text-white">
+          <span aria-hidden className="absolute -right-1.5 -top-1 flex h-4 min-w-4 items-center justify-center bg-accent px-0.5 text-[9px] text-on-accent">
             {badge > 99 ? "99+" : badge}
           </span>
         )}

@@ -1,10 +1,13 @@
 import type { Page } from "./types.ts";
 
-type Position = { id: string; createdAt: Date };
+/** `reachedAt` is set when a list is sorted by something else than the time of writing. */
+type Position = { id: string; createdAt: Date; reachedAt?: Date };
+
+const when = (row: Position) => row.reachedAt ?? row.createdAt;
 
 /** A cursor names the last row seen: its time, then its id to break ties. */
-export function encodeCursor({ createdAt, id }: Position): string {
-  return `${createdAt.getTime()}_${id}`;
+export function encodeCursor(row: Position): string {
+  return `${when(row).getTime()}_${row.id}`;
 }
 
 export function decodeCursor(cursor: string): Position | null {
@@ -19,8 +22,7 @@ export function toPage<T extends Position>(rows: T[], size: number): Page<T> {
 }
 
 const isAfter = (a: Position, b: Position) =>
-  a.createdAt.getTime() < b.createdAt.getTime() ||
-  (a.createdAt.getTime() === b.createdAt.getTime() && a.id < b.id);
+  when(a).getTime() < when(b).getTime() || (when(a).getTime() === when(b).getTime() && a.id < b.id);
 
 /**
  * The server sent page one again while the reader already had more pages open.

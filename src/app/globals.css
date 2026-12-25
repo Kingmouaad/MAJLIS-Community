@@ -19,25 +19,30 @@
 /* Two sets of values, one set of names. Components only ever use the names. */
 :root {
   color-scheme: light;
-  --bg: #f3f2f2;
-  --surface: #eae9e9;
-  --ink: #201e1d;
-  --accent: #ec3013;
-  --accent-hover: #dd2b0f;
-  --line: color-mix(in srgb, #201e1d 40%, transparent);
-  --skeleton: #eae7e7;
-  --skeleton-shine: #d7d3d3;
+  --bg: #f7f3ec;
+  --surface: #ede7dc;
+  --ink: #201c1a;
+  --accent: #c8250c;
+  --accent-hover: #ad1f09;
+  --on-accent: #ffffff;
+  --lamp: #ffb347;
+  --line: color-mix(in srgb, #201c1a 16%, transparent);
+  --edge: color-mix(in srgb, #201c1a 52%, transparent);
+  --skeleton: #ede7dc;
+  --skeleton-shine: #ddd5c7;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #191817;
-  --surface: #221f1e;
+  --bg: #191615;
+  --surface: #241f1d;
   --ink: #f2f0ee;
   --accent: #ff5638;
-  --accent-hover: #ff6d53;
-  --line: color-mix(in srgb, #f2f0ee 15%, transparent);
-  --skeleton: #2b2827;
-  --skeleton-shine: #383433;
+  --accent-hover: #ff7a62;
+  --on-accent: #191615;
+  --line: color-mix(in srgb, #f2f0ee 14%, transparent);
+  --edge: color-mix(in srgb, #f2f0ee 42%, transparent);
+  --skeleton: #2b2624;
+  --skeleton-shine: #3a3330;
 }
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -50,12 +55,17 @@
   --color-ink: var(--ink);
   --color-muted: color-mix(in srgb, var(--ink) 66%, transparent);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-lamp: var(--lamp);
+  /* line divides things; edge outlines the ones you can use, so it needs more contrast. */
   --color-line: var(--line);
+  --color-edge: var(--edge);
   --color-hover: color-mix(in srgb, var(--ink) 5%, transparent);
   --color-tint: color-mix(in srgb, var(--accent) 8%, transparent);
   --shadow-pop: 0 12px 32px color-mix(in srgb, #2d2b2b 22%, transparent);
   --animate-shimmer: shimmer 1.3s linear infinite;
   --animate-toast: toast 0.2s ease;
+  --animate-arrive: arrive 2.4s ease-out;
 
   @keyframes shimmer {
     from { background-position: -320px 0; }
@@ -63,6 +73,10 @@
   }
   @keyframes toast {
     from { opacity: 0; transform: translateY(8px); }
+  }
+  /* Your own new words, lit for a moment. */
+  @keyframes arrive {
+    from { background-color: color-mix(in srgb, var(--lamp) 34%, transparent); }
   }
 }
 
@@ -91,28 +105,64 @@
 /* Only patterns that repeat across many components live here. */
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-1.5 border border-transparent px-3.5 py-2 text-sm font-black leading-[1.2] disabled:opacity-45;
+    @apply inline-flex items-center justify-center gap-1.5 border border-transparent px-3.5 py-2 text-sm font-black leading-[1.2] disabled:opacity-45 max-md:min-h-11;
   }
   .btn-primary {
-    @apply bg-accent text-white;
+    @apply bg-accent text-on-accent;
     &:hover:not(:disabled) { background: var(--accent-hover); }
   }
   .btn-secondary {
-    @apply border-line hover:bg-hover;
+    @apply border-edge hover:bg-hover;
   }
   .btn-ghost {
     @apply px-1 text-accent hover:bg-tint;
   }
   .input {
-    @apply min-h-9 w-full border border-line bg-surface px-2.5 py-1.5 text-sm caret-accent placeholder:text-muted;
+    /* 16px on phones: below that, iOS zooms the page when the field gets focus. */
+    @apply min-h-11 w-full border border-edge bg-surface px-3 py-2 text-base caret-accent placeholder:text-muted md:text-sm;
   }
   .page-header {
     @apply sticky top-[57px] z-20 border-b-2 border-line bg-bg/85 backdrop-blur-sm md:top-0;
+  }
+  /* Icon buttons look small and are easy to hit: 44px on phones. */
+  .tap {
+    @apply inline-flex min-h-9 min-w-9 items-center justify-center gap-1.5 text-muted hover:text-accent max-md:min-h-11 max-md:min-w-11;
   }
   .skeleton {
     @apply animate-shimmer bg-[length:640px_100%];
     background-image: linear-gradient(90deg, var(--skeleton) 25%, var(--skeleton-shine) 37%, var(--skeleton) 63%);
   }
+}
+
+/* The logo. Each seat lives in a rotated group, so moving it along y moves it to and from the room. */
+.mark {
+  fill: currentColor;
+  stroke: currentColor;
+}
+.seat-open {
+  fill: var(--seat, var(--accent));
+  stroke: var(--seat, var(--accent));
+  transform: translateY(-32px);
+  transition: transform 0.7s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.seat-taken {
+  transform: none;
+  animation: take-seat 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes take-seat {
+  from { transform: translateY(-110px); }
+}
+
+/* The welcome page: the guests arrive one by one, and a finished form pulls your seat in. */
+.room .seat,
+.room .seat-open {
+  animation: gather 0.9s cubic-bezier(0.2, 1.1, 0.4, 1) calc(var(--i) * 90ms) backwards;
+}
+.welcome:has(form:valid) .seat-open {
+  transform: none;
+}
+@keyframes gather {
+  from { opacity: 0; transform: translateY(-150px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

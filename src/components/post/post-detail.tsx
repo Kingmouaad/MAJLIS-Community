@@ -35,16 +35,16 @@ export function PostDetail({ post, replyInputId }: { post: PostView; replyInputI
       <div data-enter className="flex items-center gap-3">
         <Link href={profile} tabIndex={-1} aria-hidden><Avatar avatar={author.avatar} size={48} /></Link>
         <div className="min-w-0 flex-1">
-          <Link href={profile} className="block truncate font-black hover:underline">{author.name}</Link>
+          <Link href={profile} className="block truncate font-black hover:underline max-md:pt-1">{author.name}</Link>
           <p className="text-[13px] text-muted">@{author.handle}</p>
         </div>
         {post.mine && <DeleteButton postId={id} noun="post" onDeleted={() => router.replace("/")} />}
       </div>
       <div data-enter>
-        <RichText body={post.body} className="mt-4 text-[19px] leading-normal" />
-        <Photos photos={post.photos} />
+        <RichText body={post.body} className="mt-4 text-[21px] leading-[1.45] tracking-[-0.01em]" />
+        <Photos photos={post.photos} eager />
       </div>
-      <p className="mt-4 text-[13px] text-muted"><TimeAgo date={post.createdAt} /> · via MAJLIS</p>
+      <p className="mt-4 text-[13px] text-muted"><TimeAgo date={post.createdAt} /></p>
       <div className="mt-3.5 flex gap-5 border-y-2 border-line py-3 text-sm">
         <Stat count={post.likeCount} label="Like" />
         <Stat count={post.replyCount} label="Comment" />
@@ -52,7 +52,7 @@ export function PostDetail({ post, replyInputId }: { post: PostView; replyInputI
       </div>
       <div className="flex items-center justify-around py-1.5">
         <LikeButton postId={id} liked={post.liked} count={post.likeCount} iconSize={21} showCount={false} />
-        <label htmlFor={replyInputId} title="Reply" className="p-2 text-muted hover:text-accent">
+        <label htmlFor={replyInputId} title="Reply" className="tap">
           <Icon name="comment" size={21} />
         </label>
         <RepostButton postId={id} reposted={post.reposted} count={post.repostCount} iconSize={21} showCount={false} />

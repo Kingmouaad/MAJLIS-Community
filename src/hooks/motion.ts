@@ -30,7 +30,7 @@ export function useEntrance(scope: RefObject<HTMLElement | null>, count = 0) {
         opacity: 0.4,
         duration: 0.45,
         ease: "power2.out",
-        stagger: 0.05,
+        stagger: { amount: Math.min(0.4, fresh.length * 0.05) }, // a long list must not keep you waiting
         clearProps: "transform,opacity",
       });
     },

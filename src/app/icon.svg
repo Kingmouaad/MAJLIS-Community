@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Eight seats seen from above. The room between them is an eight-point star; one seat is pulled out for you. -->
+  <defs>
+    <linearGradient id="majlis-room" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2e2926"/><stop offset="1" stop-color="#12100f"/></linearGradient>
+    <radialGradient id="majlis-lamp"><stop stop-color="#ffb347"/><stop offset=".55" stop-color="#ffb347" stop-opacity=".35"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+    <path id="majlis-seat" d="M198.3 83.4A182 182 0 0 1 313.7 83.4L256 176Z" stroke-width="14" stroke-linejoin="round"/>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#majlis-room)"/>
+  <circle cx="256" cy="256" r="150" fill="url(#majlis-lamp)"/>
+  <g fill="#f6f1ea" stroke="#f6f1ea">
+    <use href="#majlis-seat"/>
+    <use href="#majlis-seat" transform="rotate(90 256 256)"/>
+    <use href="#majlis-seat" transform="rotate(135 256 256)"/>
+    <use href="#majlis-seat" transform="rotate(180 256 256)"/>
+    <use href="#majlis-seat" transform="rotate(225 256 256)"/>
+    <use href="#majlis-seat" transform="rotate(270 256 256)"/>
+    <use href="#majlis-seat" transform="rotate(315 256 256)"/>
+  </g>
+  <use href="#majlis-seat" transform="rotate(45 256 256) translate(0 -32)" fill="#ec3013" stroke="#ec3013"/>
+</svg>

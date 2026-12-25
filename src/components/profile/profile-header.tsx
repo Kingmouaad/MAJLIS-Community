@@ -1,5 +1,5 @@
 import { SignOutButton } from "@/components/auth/sign-out-button";
-import { Avatar } from "@/components/ui/avatar";
+import { Avatar, TileBand } from "@/components/ui/avatar";
 import { BackButton } from "@/components/ui/back-button";
 import { CountUp } from "@/components/ui/count-up";
 import { Icon } from "@/components/ui/icon";
@@ -19,16 +19,17 @@ export function ProfileHeader({ profile }: { profile: ProfileView }) {
           <p className="text-xs text-muted">{plural(profile.postCount, "post")}</p>
         </div>
       </div>
-      <section aria-label="About" className="px-5 pt-5">
+      <TileBand avatar={avatar} className="h-20 md:h-[120px]" />
+      <section aria-label="About" className="px-5">
         <div className="flex items-start justify-between gap-4">
-          <Avatar avatar={avatar} size={84} />
+          <span className="relative -mt-11 border-4 border-bg"><Avatar avatar={avatar} size={88} /></span>
           {profile.isMe ? (
-            <div className="flex flex-wrap justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2 pt-3">
               <EditProfile name={name} bio={bio} avatar={avatar} />
               <div className="md:hidden"><SignOutButton showLabel /></div>
             </div>
           ) : (
-            <FollowButton handle={handle} followed={profile.followed} />
+            <div className="pt-3"><FollowButton handle={handle} followed={profile.followed} /></div>
           )}
         </div>
         <p className="mt-3.5 break-words text-[22px] font-black leading-tight">{name}</p>

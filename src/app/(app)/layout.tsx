@@ -14,7 +14,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <ToastProvider>
       <ComposerProvider me={me}>
-        <MobileTopBar me={me} />
+        <MobileTopBar />
         <div className="mx-auto flex max-w-[1320px] items-start justify-center">
           <SideNav me={me} unread={unread} />
           <main className="flex min-h-[calc(100dvh-57px)] w-full min-w-0 max-w-[600px] flex-col pb-[62px] md:min-h-dvh md:border-x-2 md:border-line md:pb-0">

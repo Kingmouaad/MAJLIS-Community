@@ -29,7 +29,7 @@ export function PhotoPicker({
                 type="button"
                 aria-label={`Remove photo ${i + 1}`}
                 onClick={() => onRemove(url)}
-                className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center bg-black/65 text-white"
+                className="absolute right-1.5 top-1.5 flex size-11 items-center justify-center bg-black/65 md:size-8 text-white"
               >
                 <Icon name="close" size={14} />
               </button>
@@ -39,7 +39,7 @@ export function PhotoPicker({
                 onChange={(event) => onDescribe(url, event.target.value)}
                 aria-label={`Describe photo ${i + 1}`}
                 placeholder="Describe this photo"
-                className="input text-xs"
+                className="input"
               />
             </li>
           ))}
@@ -52,10 +52,11 @@ export function PhotoPicker({
             event.preventDefault();
             onAdd([...event.dataTransfer.files]);
           }}
-          className="mt-3 flex items-center justify-center gap-2 border-2 border-dashed border-line p-4 text-[13px] text-muted hover:border-accent hover:text-accent has-focus-visible:border-accent"
+          className="mt-3 flex items-center justify-center gap-2 border-2 border-dashed border-edge p-4 text-[13px] text-muted hover:border-accent hover:text-accent has-focus-visible:border-accent"
         >
           <Icon name="photo" />
-          Drag photos here, or click to add
+          <span className="md:hidden">Add photos</span>
+          <span className="max-md:hidden">Drag photos here, or click to add</span>
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"

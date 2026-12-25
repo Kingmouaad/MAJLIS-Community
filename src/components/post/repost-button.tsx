@@ -32,7 +32,7 @@ export function RepostButton({
       aria-label={`Repost, ${repost.count}`}
       title="Repost"
       onClick={repost.toggle}
-      className={`inline-flex items-center gap-1.5 px-2 py-1.5 hover:text-accent ${repost.on ? "text-accent" : "text-muted"}`}
+      className={`tap px-2 ${repost.on ? "text-accent" : ""}`}
     >
       <Icon name="repost" size={iconSize} />
       {showCount && <span className="text-[13px]">{compactCount(repost.count)}</span>}

@@ -19,7 +19,7 @@ export function ReplyBar({
   onSent,
 }: {
   inputId: string;
-  inputRef: RefObject<HTMLInputElement | null>;
+  inputRef: RefObject<HTMLTextAreaElement | null>;
   avatar: number;
   targetId: string;
   /** Handle of the commenter being answered, or null when answering the post itself. */
@@ -33,13 +33,14 @@ export function ReplyBar({
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
+    if (sending) return; // Ctrl + Enter works even while the button is disabled
     startTransition(async () => {
       try {
         const result = await createReply({ targetId, body });
         if (!result.ok) return toast(result.error);
         setBody("");
         onSent(result.data);
-        toast("Reply posted");
+        toast("Reply posted", true);
       } catch (error) {
         unstable_rethrow(error);
         toast("Your reply was not sent. Try again.");
@@ -52,23 +53,26 @@ export function ReplyBar({
       {answering && (
         <p className="mb-2 flex items-center gap-2 text-xs text-muted">
           Replying to <span className="text-accent">@{answering}</span>
-          <button type="button" aria-label="Reply to the post instead" onClick={onCancelTarget} className="p-1"><Icon name="close" size={12} /></button>
+          <button type="button" aria-label="Reply to the post instead" onClick={onCancelTarget} className="tap -my-2"><Icon name="close" size={14} /></button>
         </p>
       )}
-      <div className="flex items-center gap-2.5">
-        <Avatar avatar={avatar} size={34} />
-        <input
+      <div className="flex items-end gap-2.5">
+        <Avatar avatar={avatar} size={44} />
+        <textarea
+          rows={1}
           ref={inputRef}
           id={inputId}
           value={body}
           onChange={(event) => setBody(event.target.value)}
           maxLength={MAX_BODY}
-          autoComplete="off"
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) event.currentTarget.form?.requestSubmit();
+          }}
           aria-label="Your reply"
-          placeholder="Post your reply…"
-          className="input flex-1"
+          placeholder="Add your voice…"
+          className="input field-sizing-content max-h-32 flex-1 resize-none leading-relaxed"
         />
-        <button className="btn btn-primary" disabled={sending || body.trim() === ""}>{sending ? "Sending…" : "Reply"}</button>
+        <button className="btn btn-primary min-h-11" disabled={sending || body.trim() === ""}>{sending ? "Sending…" : "Reply"}</button>
       </div>
     </form>
   );

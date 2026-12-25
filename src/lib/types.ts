@@ -13,6 +13,11 @@ export type PostView = {
   createdAt: Date;
   photos: Photo[];
   replyingTo: string | null;
+  /** Avatars of the last few people who replied. Empty on a reply. */
+  voices: number[];
+  /** Only in the Following feed, for a post that a person you follow passed on. */
+  passedOnBy?: string;
+  reachedAt?: Date;
   likeCount: number;
   replyCount: number;
   repostCount: number;
@@ -43,6 +48,9 @@ export type ProfileView = Person & {
   followed: boolean;
   isMe: boolean;
 };
+
+/** Someone who spoke lately, and when. */
+export type Voice = Person & { spokeAt: Date };
 
 export type Trend = { tag: string; category: string; count: number };
 

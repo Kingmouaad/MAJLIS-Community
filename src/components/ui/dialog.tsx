@@ -8,7 +8,17 @@ import { gsap, motionAllowed, useGSAP } from "@/hooks/motion";
  * inert and gives focus back at the end. Render it to open it, stop rendering it to close.
  * Mark the element that should get focus first with `data-autofocus`.
  */
-export function Dialog({ label, onClose, children }: { label: string; onClose: () => void; children: React.ReactNode }) {
+export function Dialog({
+  label,
+  onClose,
+  className = "",
+  children,
+}: {
+  label: string;
+  onClose: () => void;
+  className?: string;
+  children: React.ReactNode;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useGSAP(
@@ -39,12 +49,14 @@ export function Dialog({ label, onClose, children }: { label: string; onClose: (
       ref={ref}
       aria-label={label}
       onCancel={(event) => {
+        // Closing the file picker sends a "cancel" too, and that one bubbles up to here.
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         onClose();
       }}
       // The backdrop belongs to the dialog element; the content sits in the div below.
       onClick={(event) => event.target === event.currentTarget && onClose()}
-      className="m-auto mb-0 max-h-[90dvh] w-full max-w-none overflow-y-auto border-2 border-line bg-bg text-ink shadow-pop backdrop:bg-black/55 md:mb-auto md:w-[min(560px,94vw)]"
+      className={`m-auto mb-0 max-h-[90dvh] w-full max-w-none overflow-y-auto border-2 border-line bg-bg text-ink shadow-pop backdrop:bg-black/55 md:mb-auto md:w-[min(560px,94vw)] ${className}`}
     >
       <div>{children}</div>
     </dialog>

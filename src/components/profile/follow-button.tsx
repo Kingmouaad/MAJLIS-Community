@@ -19,8 +19,8 @@ export function FollowButton({
       onClick={toggle}
       aria-pressed={on}
       aria-label={`Follow @${handle}`}
-      className={`group border font-black ${size === "small" ? "px-3.5 py-1.5 text-xs" : "min-w-[120px] px-5 py-2 text-sm"} ${
-        on ? "border-line hover:border-accent hover:text-accent" : "border-accent bg-accent text-white"
+      className={`group border font-black max-md:min-h-11 ${size === "small" ? "px-3.5 py-1.5 text-xs" : "min-w-[120px] px-5 py-2 text-sm"} ${
+        on ? "border-edge hover:border-accent hover:text-accent" : "border-accent bg-accent text-on-accent"
       }`}
     >
       {on ? (

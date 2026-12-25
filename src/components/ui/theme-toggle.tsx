@@ -14,7 +14,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   // Both labels are in the HTML and CSS shows the right one, so there is no state to keep in step.
   return (
     <button type="button" onClick={toggle} className={`btn btn-secondary ${className}`}>
-      <Icon name="sun" size={15} />
+      <Icon name="sun" size={16} />
       <span className="dark:hidden">Dark</span>
       <span className="hidden dark:inline">Light</span>
       <span className="sr-only">theme</span>

@@ -3,6 +3,7 @@ import { PostList } from "@/components/post/post-list";
 import { PersonRow, Trending, WhoToFollow } from "@/components/shell/discover";
 import { SearchBox } from "@/components/shell/search-box";
 import { Empty } from "@/components/ui/empty";
+import { Mark } from "@/components/ui/mark";
 import { feedSchema } from "@/lib/schemas";
 import { searchPeople, suggestPeople } from "@/server/people";
 import { listPosts } from "@/server/posts";
@@ -33,7 +34,7 @@ async function Discover({ userId }: { userId: string }) {
   const [trends, people] = await Promise.all([listTrends(), suggestPeople(userId)]);
   return (
     <>
-      <Empty>Look for a word, a person or a #hashtag.</Empty>
+      <Empty art={<Mark className="mx-auto mb-4 size-16 text-ink" />}>Look for a word, a person or a #hashtag.</Empty>
       {/* Wide screens already show these in the side rail. */}
       <div className="px-5 xl:hidden">
         <Trending trends={trends} />

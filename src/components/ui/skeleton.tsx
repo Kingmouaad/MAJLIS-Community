@@ -1,6 +1,6 @@
 export function PostSkeleton() {
   return (
-    <div className="flex gap-3.5 p-5" aria-hidden>
+    <div className="flex gap-3.5 border-b-2 border-line p-5" aria-hidden>
       <div className="skeleton size-11 flex-none" />
       <div className="flex-1">
         <div className="skeleton h-3 w-2/5" />
