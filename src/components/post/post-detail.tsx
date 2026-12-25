@@ -33,7 +33,7 @@ export function PostDetail({ post, replyInputId }: { post: PostView; replyInputI
   return (
     <article ref={ref} className="px-5 pt-5">
       <div data-enter className="flex items-center gap-3">
-        <Link href={profile} tabIndex={-1} aria-hidden><Avatar avatar={author.avatar} size={48} /></Link>
+        <Link href={profile} tabIndex={-1} aria-hidden><Avatar person={author} size={48} /></Link>
         <div className="min-w-0 flex-1">
           <Link href={profile} className="block truncate font-black hover:underline max-md:pt-1">{author.name}</Link>
           <p className="text-[13px] text-muted">@{author.handle}</p>

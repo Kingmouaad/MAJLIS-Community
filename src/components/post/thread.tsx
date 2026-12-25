@@ -6,7 +6,7 @@ import { Empty } from "@/components/ui/empty";
 import { LoadMore } from "@/components/ui/load-more";
 import { useEntrance } from "@/hooks/motion";
 import { usePagedList } from "@/hooks/use-paged-list";
-import type { CommentView, Page, PostView } from "@/lib/types";
+import type { CommentView, Face, Page, PostView } from "@/lib/types";
 import { Comment } from "./comment";
 import { NestedReplies } from "./nested-replies";
 import { ReplyBar } from "./reply-bar";
@@ -17,12 +17,12 @@ type Target = { id: string; commentId: string; handle: string };
 export function Thread({
   postId,
   first,
-  avatar,
+  me,
   replyInputId,
 }: {
   postId: string;
   first: Page<CommentView>;
-  avatar: number;
+  me: Face;
   replyInputId: string;
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -69,7 +69,7 @@ export function Thread({
       <ReplyBar
         inputId={replyInputId}
         inputRef={input}
-        avatar={avatar}
+        me={me}
         targetId={target?.id ?? postId}
         answering={target?.handle ?? null}
         onCancelTarget={() => setTarget(null)}

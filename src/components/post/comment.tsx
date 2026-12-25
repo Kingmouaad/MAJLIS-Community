@@ -17,7 +17,7 @@ export function Comment({ comment, fresh = false, onReply, onDeleted }: { commen
   const profile = `/u/${author.handle}`;
   return (
     <div data-enter ref={fresh ? showArrival : undefined} className={`flex gap-2.5 px-5 pt-3.5 ${fresh ? "animate-arrive" : ""}`}>
-      <Link href={profile} tabIndex={-1} aria-hidden className="self-start"><Avatar avatar={author.avatar} size={34} /></Link>
+      <Link href={profile} tabIndex={-1} aria-hidden className="self-start"><Avatar person={author} size={34} /></Link>
       <div className="min-w-0 flex-1">
         <p className="break-words">
           <Link href={profile} className="mr-1.5 text-sm font-black hover:underline">{author.name}</Link>

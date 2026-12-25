@@ -8,6 +8,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { db, type Tx } from "./db";
 import { newerThan, olderThan } from "./keyset";
 import { notify } from "./notifications";
+import { personFields } from "./people";
 import { removePhotos, savePhotos } from "./photos";
 
 const FEED_PAGE = 8;
@@ -26,13 +27,13 @@ const cardFields = (viewerId: string) =>
     authorId: true,
     body: true,
     createdAt: true,
-    author: { select: { handle: true, name: true, avatar: true } },
+    author: { select: personFields },
     parent: { select: { author: { select: { handle: true } } } },
     photos: { orderBy: { position: "asc" }, select: { key: true, alt: true, width: true, height: true } },
     likes: { where: { userId: viewerId }, select: { userId: true } },
     reposts: { where: { userId: viewerId }, select: { userId: true } },
     // Distinct is worked out in memory, so this reads each thread on the page. Fine for short threads.
-    thread: { distinct: ["authorId"], orderBy: newestFirst, take: VOICES, select: { author: { select: { avatar: true } } } },
+    thread: { distinct: ["authorId"], orderBy: newestFirst, take: VOICES, select: { author: { select: { avatar: true, image: true } } } },
     _count: { select: { likes: true, reposts: true, thread: true, replies: true } },
   }) satisfies Prisma.PostSelect;
 
@@ -48,7 +49,7 @@ function toView(row: CardRow, viewerId: string): PostView {
     createdAt: row.createdAt,
     photos: row.photos.map(({ key, ...photo }) => ({ ...photo, src: `/media/${key}` })),
     replyingTo: row.parent?.author.handle ?? null,
-    voices: row.thread.map((reply) => reply.author.avatar),
+    voices: row.thread.map((reply) => reply.author),
     likeCount: row._count.likes,
     replyCount: row.rootId ? row._count.replies : row._count.thread,
     repostCount: row._count.reposts,

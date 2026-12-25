@@ -10,7 +10,7 @@ import { requireUser } from "@/server/session";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const unread = await countUnread(user.id);
-  const me = { handle: user.handle, name: user.name, avatar: user.avatar ?? 0 };
+  const me = { handle: user.handle, name: user.name, avatar: user.avatar ?? 0, image: user.image ?? null };
   return (
     <ToastProvider>
       <ComposerProvider me={me}>

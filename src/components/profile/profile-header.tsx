@@ -22,7 +22,7 @@ export function ProfileHeader({ profile }: { profile: ProfileView }) {
       <TileBand avatar={avatar} className="h-20 md:h-[120px]" />
       <section aria-label="About" className="px-5">
         <div className="flex items-start justify-between gap-4">
-          <span className="relative -mt-11 border-4 border-bg"><Avatar avatar={avatar} size={88} /></span>
+          <span className="relative -mt-11 border-4 border-bg"><Avatar person={profile} size={88} /></span>
           {profile.isMe ? (
             <div className="flex flex-wrap justify-end gap-2 pt-3">
               <EditProfile name={name} bio={bio} avatar={avatar} />

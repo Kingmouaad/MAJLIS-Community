@@ -9,10 +9,11 @@ import { Dialog } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/toast";
 import { MAX_BODY, MAX_PHOTOS, MAX_PICKED_BYTES } from "@/lib/limits";
 import { shrinkPhoto } from "@/lib/shrink-photo";
+import type { Person } from "@/lib/types";
 import { CharacterRing } from "./character-ring";
 import { PhotoPicker, type DraftPhoto } from "./photo-picker";
 
-export function Composer({ handle, avatar, onClose }: { handle: string; avatar: number; onClose: () => void }) {
+export function Composer({ me, onClose }: { me: Person; onClose: () => void }) {
   const router = useRouter();
   const toast = useToast();
   const [body, setBody] = useState("");
@@ -90,7 +91,7 @@ export function Composer({ handle, avatar, onClose }: { handle: string; avatar: 
           </button>
         </div>
         <div className="flex gap-3 p-4">
-          <Avatar avatar={avatar} size={44} />
+          <Avatar person={me} size={44} />
           <div className="min-w-0 flex-1">
             <textarea
               data-autofocus
@@ -113,7 +114,7 @@ export function Composer({ handle, avatar, onClose }: { handle: string; avatar: 
           </div>
         </div>
         <div className="flex items-center justify-between border-t-2 border-line px-4 py-3">
-          <span className="text-[13px] text-muted">Posting as @{handle}</span>
+          <span className="text-[13px] text-muted">Posting as @{me.handle}</span>
           <CharacterRing length={body.length} />
         </div>
       </form>

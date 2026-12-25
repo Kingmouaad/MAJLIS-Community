@@ -4,6 +4,7 @@ import { toPage } from "@/lib/pagination";
 import type { NotificationKind, NotificationView, Page } from "@/lib/types";
 import { db, type Tx } from "./db";
 import { olderThan } from "./keyset";
+import { personFields } from "./people";
 
 const PAGE_SIZE = 30;
 
@@ -36,7 +37,7 @@ export async function listNotifications(
       kind: true,
       createdAt: true,
       readAt: true,
-      actor: { select: { handle: true, name: true, avatar: true } },
+      actor: { select: personFields },
       post: { select: { id: true, body: true, parentId: true, rootId: true } },
     },
   });

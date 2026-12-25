@@ -35,7 +35,7 @@ export function PersonRow({ person, children }: { person: Person; children?: Rea
   return (
     <li className="flex items-center gap-2.5 px-4 py-3">
       <Link href={`/u/${person.handle}`} className="flex min-w-0 flex-1 items-center gap-2.5">
-        <Avatar avatar={person.avatar} size={40} />
+        <Avatar person={person} size={40} />
         <span className="min-w-0">
           <span className="block truncate text-sm font-black">{person.name}</span>
           <span className="block truncate text-xs text-muted">@{person.handle}</span>

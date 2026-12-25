@@ -8,7 +8,7 @@ function event(id: string, kind: NotificationKind, postId: string | null, unread
     id,
     kind,
     unread,
-    actor: { handle: id, name: id, avatar: 0 },
+    actor: { handle: id, name: id, avatar: 0, image: null },
     createdAt: new Date(0),
     post: postId ? { id: postId, threadId: postId, body: "", isReply: false, answersReply: false } : null,
   };

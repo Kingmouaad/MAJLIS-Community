@@ -1,5 +1,7 @@
+import Image from "next/image";
 import { useId } from "react";
 import { AVATARS, type Tile } from "@/lib/avatars";
+import type { Face } from "@/lib/types";
 
 function Weave({ tile }: { tile: Tile }) {
   return (
@@ -11,7 +13,11 @@ function Weave({ tile }: { tile: Tile }) {
 }
 
 /** Decorative: the person's name is always written next to it. */
-export function Avatar({ avatar, size }: { avatar: number; size: number }) {
+export function Avatar({ person: { avatar, image }, size }: { person: Face; size: number }) {
+  if (image) {
+    // unoptimized: see PhotoTile. Encoding the key keeps the address inside /media/, whatever it holds.
+    return <Image unoptimized aria-hidden alt="" src={`/media/${encodeURIComponent(image)}`} width={size} height={size} className="block flex-none bg-surface object-cover" style={{ width: size, height: size }} />;
+  }
   return (
     <svg aria-hidden viewBox="0 0 40 40" width={size} height={size} className="block flex-none">
       <Weave tile={AVATARS[avatar] ?? AVATARS[0]} />

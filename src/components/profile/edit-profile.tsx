@@ -62,7 +62,7 @@ function EditDialog({ initial, onClose }: { initial: Editable; onClose: () => vo
               {AVATARS.map((_, i) => (
                 <label key={i} className="border-2 border-transparent p-0.5 has-checked:border-accent has-focus-visible:outline-2 has-focus-visible:outline-accent">
                   <input type="radio" name="avatar" value={i} defaultChecked={i === initial.avatar} className="sr-only" />
-                  <Avatar avatar={i} size={44} />
+                  <Avatar person={{ avatar: i, image: null }} size={44} />
                   <span className="sr-only">Pattern {i + 1}</span>
                 </label>
               ))}

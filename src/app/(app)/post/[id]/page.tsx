@@ -29,7 +29,7 @@ export default async function PostPage({ params }: PageProps<"/post/[id]">) {
         <h1 className="text-xl">Post</h1>
       </div>
       <PostDetail post={post} replyInputId={REPLY_INPUT} />
-      <Thread postId={post.id} first={comments} avatar={user.avatar ?? 0} replyInputId={REPLY_INPUT} />
+      <Thread postId={post.id} first={comments} me={{ avatar: user.avatar ?? 0, image: user.image ?? null }} replyInputId={REPLY_INPUT} />
     </>
   );
 }

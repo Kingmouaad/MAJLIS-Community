@@ -44,7 +44,7 @@ export function PostCard({ post, eager = false, onDeleted }: { post: PostView; e
       )}
       <div className="flex gap-3.5">
         <Link href={profile} tabIndex={-1} aria-hidden className="self-start">
-          <Avatar avatar={author.avatar} size={44} />
+          <Avatar person={author} size={44} />
         </Link>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
@@ -70,7 +70,7 @@ export function PostCard({ post, eager = false, onDeleted }: { post: PostView; e
               <span className="text-[13px]">{compactCount(post.replyCount)}</span>
               {post.voices.length > 0 && (
                 <span className="ml-0.5 flex -space-x-1.5">
-                  {post.voices.map((avatar, i) => <span key={i} className="border-2 border-bg"><Avatar avatar={avatar} size={18} /></span>)}
+                  {post.voices.map((person, i) => <span key={i} className="border-2 border-bg"><Avatar person={person} size={18} /></span>)}
                 </span>
               )}
             </Link>

@@ -2,7 +2,7 @@ import "server-only";
 import type { Person, ProfileView, Voice } from "@/lib/types";
 import { db } from "./db";
 
-const personFields = { handle: true, name: true, avatar: true } as const;
+export const personFields = { handle: true, name: true, avatar: true, image: true } as const;
 
 export async function getProfile(viewerId: string, handle: string): Promise<ProfileView | null> {
   const user = await db.user.findUnique({
@@ -23,6 +23,7 @@ export async function getProfile(viewerId: string, handle: string): Promise<Prof
     handle: user.handle,
     name: user.name,
     avatar: user.avatar,
+    image: user.image,
     bio: user.bio,
     joinedAt: user.createdAt,
     postCount: user._count.posts,

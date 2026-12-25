@@ -22,7 +22,7 @@ export function SideNav({ me, unread }: { me: Person; unread: number }) {
       <ThemeToggle className="mt-auto self-start" />
       <div className="mt-3 flex items-center gap-2 border-t-2 border-line pt-2">
         <Link href={profile} className="flex min-w-0 flex-1 items-center gap-2.5 p-2 hover:bg-hover">
-          <Avatar avatar={me.avatar} size={38} />
+          <Avatar person={me} size={38} />
           <span className="min-w-0">
             <span className="block truncate text-sm font-black">{me.name}</span>
             <span className="block truncate text-xs text-muted">@{me.handle}</span>

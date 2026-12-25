@@ -7,12 +7,12 @@ import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
 import { useToast } from "@/hooks/toast";
 import { MAX_BODY } from "@/lib/limits";
-import type { PostView } from "@/lib/types";
+import type { Face, PostView } from "@/lib/types";
 
 export function ReplyBar({
   inputId,
   inputRef,
-  avatar,
+  me,
   targetId,
   answering,
   onCancelTarget,
@@ -20,7 +20,7 @@ export function ReplyBar({
 }: {
   inputId: string;
   inputRef: RefObject<HTMLTextAreaElement | null>;
-  avatar: number;
+  me: Face;
   targetId: string;
   /** Handle of the commenter being answered, or null when answering the post itself. */
   answering: string | null;
@@ -57,7 +57,7 @@ export function ReplyBar({
         </p>
       )}
       <div className="flex items-end gap-2.5">
-        <Avatar avatar={avatar} size={44} />
+        <Avatar person={me} size={44} />
         <textarea
           rows={1}
           ref={inputRef}

@@ -14,7 +14,7 @@ export function ComposerProvider({ me, children }: { me: Person; children: React
   return (
     <ComposerContext value={() => setOpen(true)}>
       {children}
-      {open && <Composer handle={me.handle} avatar={me.avatar} onClose={() => setOpen(false)} />}
+      {open && <Composer me={me} onClose={() => setOpen(false)} />}
     </ComposerContext>
   );
 }

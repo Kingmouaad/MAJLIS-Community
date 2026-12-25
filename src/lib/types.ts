@@ -1,6 +1,13 @@
 // The plain shapes that cross from the server to the UI. No component imports a Prisma type.
 
-export type Person = { handle: string; name: string; avatar: number };
+/** What Avatar draws: a portrait when there is one, else the woven tile. */
+export type Face = {
+  avatar: number;
+  /** A key in photo storage, never an address. */
+  image: string | null;
+};
+
+export type Person = Face & { handle: string; name: string };
 
 export type Photo = { src: string; alt: string; width: number; height: number };
 
@@ -13,8 +20,8 @@ export type PostView = {
   createdAt: Date;
   photos: Photo[];
   replyingTo: string | null;
-  /** Avatars of the last few people who replied. Empty on a reply. */
-  voices: number[];
+  /** The last few people who replied. Empty on a reply. */
+  voices: Face[];
   /** Only in the Following feed, for a post that a person you follow passed on. */
   passedOnBy?: string;
   reachedAt?: Date;

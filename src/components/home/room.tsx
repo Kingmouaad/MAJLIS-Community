@@ -16,7 +16,8 @@ export function Room({ voices, me }: { voices: Voice[]; me: string }) {
       className="@container relative h-[196px] overflow-hidden border-b-2 border-line bg-[radial-gradient(ellipse_60%_85%_at_50%_100%,color-mix(in_srgb,var(--lamp)_38%,transparent),transparent)] [--rx:min(41cqw,246px)] [--ry:128px] md:h-[212px] md:[--ry:142px]"
     >
       <ul>
-        {voices.map(({ handle, name, avatar, spokeAt }, i) => {
+        {voices.map((voice, i) => {
+          const { handle, name, image, spokeAt } = voice;
           // Half an ellipse, from the left wall over the far wall to the right one.
           const angle = Math.PI * (voices.length === 1 ? 0.5 : i / (voices.length - 1));
           const x = -Math.cos(angle).toFixed(3);
@@ -28,8 +29,9 @@ export function Room({ voices, me }: { voices: Voice[]; me: string }) {
               style={{ left: `calc(50% + ${x} * var(--rx))`, bottom: `calc(32px + ${y} * var(--ry))` }}
             >
               <Link href={`/u/${handle}`} title={name} className="group block p-0.5">
-                <span className="block transition-transform duration-300 group-hover:scale-110" style={{ rotate: `${(angle * 180) / Math.PI - 90}deg` }}>
-                  <Avatar avatar={avatar} size={42} />
+                {/* Cushions turn towards the middle. Faces stay upright. */}
+                <span className="block transition-transform duration-300 group-hover:scale-110" style={{ rotate: image ? undefined : `${(angle * 180) / Math.PI - 90}deg` }}>
+                  <Avatar person={voice} size={42} />
                 </span>
                 <span className="sr-only">{name}, spoke <TimeAgo date={spokeAt} /> ago</span>
               </Link>
